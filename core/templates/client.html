@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed Crowd Computing Client</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px;">
+    <h1>Distributed Crowd Computing Client</h1>
+    
+    <p>Please read and accept the agreement below to start contributing your device's computational power to the crowd grid.</p>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="agreement" style="font-weight: bold; display: block; margin-bottom: 5px;">User Agreement:</label>
+        <textarea id="agreement" readonly style="width: 100%; height: 150px; padding: 10px; font-family: monospace; resize: none;">
+USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
+=============================================
+
+1. Consent: By clicking "Accept & Start Contributing", you permit this web page to maintain an active WebSocket connection to our coordination server to offer computational coordination resources.
+
+2. Network Usage: The connection remains open in the background to indicate your device availability. Small keep-alive payloads will be exchanged.
+
+3. Disconnection: You are free to stop contributing at any time by clicking "Stop Contributing" or simply closing this browser tab.
+        </textarea>
+    </div>
+
+    <div style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center;">
+        <button id="contribute-btn" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #28a745; color: white; border: none; border-radius: 4px;">
+            Accept & Start Contributing
+        </button>
+        <div id="status-container" style="font-size: 16px;">
+            Status: <span id="status-text" style="font-weight: bold; color: #dc3545;">Idle (Disconnected)</span>
+        </div>
+    </div>
+
+    <p style="font-size: 14px; color: #6c757d;">
+        Your MAC Address: <code id="device-mac" style="font-weight: bold;">Generating...</code>
+    </p>
+
+    <script>
+        let socket = null;
+        const button = document.getElementById('contribute-btn');
+        const statusText = document.getElementById('status-text');
+        const macDisplay = document.getElementById('device-mac');
+
+        // Generates or retrieves a persistent MAC address for this device
+        function getOrCreateMacAddress() {
+            let mac = localStorage.getItem('device_mac');
+            if (!mac) {
+                const hex = '0123456789ABCDEF';
+                let parts = [];
+                for (let i = 0; i < 6; i++) {
+                    parts.push(hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
+                }
+                mac = parts.join(':');
+                localStorage.setItem('device_mac', mac);
+            }
+            return mac;
+        }
+
+        // Show the persistent MAC address on the page
+        const deviceMac = getOrCreateMacAddress();
+        macDisplay.innerText = deviceMac;
+
+        function startContributing() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/ws/client/`;
+            
+            statusText.innerText = 'Connecting...';
+            statusText.style.color = '#ffc107';
+            button.disabled = true;
+
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = function(e) {
+                statusText.innerText = 'Active Contributor (Connected)';
+                statusText.style.color = '#28a745';
+                button.innerText = 'Stop Contributing';
+                button.style.backgroundColor = '#dc3545';
+                button.disabled = false;
+                console.log('WebSocket connection established.');
+
+                // Send client hardware registration payload
+                socket.send(JSON.stringify({
+                    type: 'register',
+                    mac: deviceMac
+                }));
+            };
+
+            socket.onclose = function(e) {
+                statusText.innerText = 'Idle (Disconnected)';
+                statusText.style.color = '#dc3545';
+                button.innerText = 'Accept & Start Contributing';
+                button.style.backgroundColor = '#28a745';
+                button.disabled = false;
+                socket = null;
+                console.log('WebSocket connection closed.');
+            };
+
+            socket.onerror = function(error) {
+                console.error('WebSocket Error:', error);
+                statusText.innerText = 'Error (Disconnected)';
+                statusText.style.color = '#dc3545';
+                button.disabled = false;
+            };
+        }
+
+        function stopContributing() {
+            if (socket) {
+                socket.close();
+            }
+        }
+
+        button.addEventListener('click', function() {
+            if (socket === null) {
+                startContributing();
+            } else {
+                stopContributing();
+            }
+        });
+
+        // Gracefully close connection on page unload
+        window.addEventListener('beforeunload', function() {
+            if (socket) {
+                socket.close();
+            }
+        });
+    </script>
+</body>
+</html>
