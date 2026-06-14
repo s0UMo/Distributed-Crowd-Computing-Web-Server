@@ -1,0 +1,104 @@
+/* ── Layout ────────────────────────────────────────────────── */
+.page {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 0 10px;
+}
+
+/* ── Header Bar ───────────────────────────────────────────── */
+.header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+}
+.header-bar h1 { margin: 0; }
+.header-bar a { font-weight: bold; }
+
+/* ── System Overview ──────────────────────────────────────── */
+.device-count {
+    font-size: 18px;
+}
+.device-count strong { color: blue; }
+
+/* ── Device Registry Table ────────────────────────────────── */
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 20px;
+}
+
+.device-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 450px;
+}
+.device-table th,
+.device-table td {
+    padding: 8px;
+}
+.device-table thead tr { background-color: #f2f2f2; }
+.device-table .cell-mono { font-family: monospace; }
+.device-table .cell-placeholder {
+    padding: 12px;
+    text-align: center;
+    color: gray;
+    font-style: italic;
+}
+
+/* ── Calculator Panel ─────────────────────────────────────── */
+.calc-panel {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    background-color: #fafafa;
+}
+
+.calc-row {
+    margin-bottom: 10px;
+}
+.calc-row-inputs {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.calc-row-btn { margin-bottom: 15px; }
+
+.calc-label {
+    font-weight: bold;
+    display: inline-block;
+    width: 120px;
+}
+
+.calc-select { padding: 5px; width: 300px; }
+.calc-input { padding: 5px; width: 90px; }
+.calc-op-select { padding: 5px; width: 50px; }
+.calc-btn { padding: 6px 15px; font-weight: bold; cursor: pointer; }
+
+.calc-result {
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+}
+.calc-status {
+    color: gray;
+    font-family: monospace;
+}
+
+/* ── Footer Status ────────────────────────────────────────── */
+.dash-footer {
+    font-size: 13px;
+    color: gray;
+    margin-bottom: 20px;
+}
+.dash-footer span { font-weight: bold; }
+
+/* ── Status Colors ────────────────────────────────────────── */
+.status-idle    { color: gray; }
+.status-pending { color: orange; }
+.status-success { color: green; }
+.status-error   { color: red; }

@@ -1,0 +1,214 @@
+let socket = null;
+
+// ── Element references ───────────────────────────────────
+const topControlBar    = document.getElementById('top-control-bar');
+const macDisplay       = document.getElementById('device-mac');
+const statusText       = document.getElementById('status-text');
+const toggleCheckbox   = document.getElementById('toggle-contrib-checkbox');
+const startBtn         = document.getElementById('start-btn');
+const agreementSection = document.getElementById('agreement-section');
+const leaderboardSection = document.getElementById('leaderboard-section');
+const taskLogSection   = document.getElementById('task-log-section');
+const tabContainer     = document.getElementById('tab-container');
+const tabLeaderboardBtn  = document.getElementById('tab-leaderboard-btn');
+const tabComputationsBtn = document.getElementById('tab-computations-btn');
+
+// ── Leaderboard renderer ─────────────────────────────────
+function updateLeaderboardTable(leaderboard) {
+    const tbody = document.getElementById('leaderboard-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (leaderboard.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="cell-placeholder">No contributors registered yet.</td></tr>';
+        return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    leaderboard.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        if (row.status === 'Disconnected') tr.className = 'row-offline';
+
+        const rank = i < 3 ? `${medals[i]} ${i + 1}` : `${i + 1}`;
+        const offline = row.status === 'Disconnected' ? ' (Offline)' : '';
+        const creditClass = row.last_credit > 0 ? 'credit-positive' : '';
+        const creditText = row.last_credit > 0 ? '+' + row.last_credit : '0';
+
+        tr.innerHTML = `
+            <td class="cell-center cell-bold">${rank}</td>
+            <td class="cell-mono">${row.mac} (${row.ip})${offline}</td>
+            <td>${row.last_task}</td>
+            <td class="cell-right cell-mono">${row.last_duration}</td>
+            <td class="cell-right cell-mono ${creditClass}">${creditText}</td>
+            <td class="cell-right cell-mono cell-bold">${row.credits}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// ── Visibility helpers ───────────────────────────────────
+function show(el) { el.classList.remove('hidden'); }
+function hide(el) { el.classList.add('hidden'); }
+
+// ── Tab switching ────────────────────────────────────────
+function switchTab(tab) {
+    const isLeaderboard = (tab === 'leaderboard');
+    isLeaderboard ? show(leaderboardSection) : hide(leaderboardSection);
+    isLeaderboard ? hide(taskLogSection)     : show(taskLogSection);
+
+    tabLeaderboardBtn.className  = isLeaderboard ? 'tab-btn active'   : 'tab-btn inactive';
+    tabComputationsBtn.className = isLeaderboard ? 'tab-btn inactive' : 'tab-btn active';
+}
+
+tabLeaderboardBtn.addEventListener('click', () => switchTab('leaderboard'));
+tabComputationsBtn.addEventListener('click', () => switchTab('contributions'));
+
+// ── UI state helper ──────────────────────────────────────
+function setUIState(state) {
+    const accepted  = (state === 'accepted' || state === 'connected');
+    const connected = (state === 'connected');
+
+    accepted ? show(topControlBar)    : hide(topControlBar);
+    accepted ? hide(agreementSection) : show(agreementSection);
+    accepted ? show(tabContainer)     : hide(tabContainer);
+    hide(leaderboardSection);
+    hide(taskLogSection);
+
+    if (accepted) switchTab('leaderboard');
+
+    toggleCheckbox.disabled = !accepted;
+    toggleCheckbox.checked  = connected;
+
+    statusText.innerText = connected ? 'Connected' : 'Disconnected';
+    statusText.className = connected ? 'status-connected' : 'status-disconnected';
+}
+
+// ── MAC address persistence ──────────────────────────────
+function getOrCreateMacAddress() {
+    let mac = localStorage.getItem('device_mac');
+    if (!mac) {
+        const hex = '0123456789ABCDEF';
+        let parts = [];
+        for (let i = 0; i < 6; i++) {
+            parts.push(hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
+        }
+        mac = parts.join(':');
+        localStorage.setItem('device_mac', mac);
+    }
+    return mac;
+}
+
+const deviceMac = getOrCreateMacAddress();
+macDisplay.innerText = deviceMac;
+
+// ── Initial page state ───────────────────────────────────
+const hasAccepted = localStorage.getItem('agreement_accepted') === 'true';
+setUIState(hasAccepted ? 'accepted' : 'agreement');
+
+// ── WebSocket lifecycle ──────────────────────────────────
+function startContributing() {
+    const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${location.host}/ws/client/`;
+
+    statusText.innerText = 'Connecting...';
+    statusText.className = 'status-connecting';
+    startBtn.disabled = true;
+    toggleCheckbox.disabled = true;
+
+    socket = new WebSocket(wsUrl);
+
+    socket.onopen = function() {
+        localStorage.setItem('agreement_accepted', 'true');
+        setUIState('connected');
+        socket.send(JSON.stringify({ type: 'register', mac: deviceMac }));
+    };
+
+    socket.onmessage = function(e) {
+        try {
+            const data = JSON.parse(e.data);
+            if (data.type === 'leaderboard') {
+                updateLeaderboardTable(data.leaderboard);
+            } else if (data.type === 'task') {
+                handleTask(data);
+            }
+        } catch (err) {
+            console.error('WebSocket message error:', err);
+        }
+    };
+
+    socket.onclose = function() {
+        const accepted = localStorage.getItem('agreement_accepted') === 'true';
+        setUIState(accepted ? 'accepted' : 'agreement');
+        startBtn.disabled = false;
+        socket = null;
+    };
+
+    socket.onerror = function(err) {
+        console.error('WebSocket error:', err);
+        const accepted = localStorage.getItem('agreement_accepted') === 'true';
+        setUIState(accepted ? 'accepted' : 'agreement');
+        startBtn.disabled = false;
+    };
+}
+
+// ── Task computation ─────────────────────────────────────
+function handleTask(data) {
+    const t0 = performance.now();
+    const valA = parseFloat(data.valA);
+    const valB = parseFloat(data.valB);
+    const op = data.operator;
+    let result = null;
+    let error = null;
+
+    if (isNaN(valA) || isNaN(valB)) {
+        error = 'Invalid operands';
+    } else if (op === '+') { result = valA + valB; }
+    else if (op === '-')   { result = valA - valB; }
+    else if (op === '*')   { result = valA * valB; }
+    else if (op === '/') {
+        if (valB === 0) { error = 'Division by zero'; }
+        else { result = valA / valB; }
+    } else {
+        error = 'Unsupported operator: ' + op;
+    }
+
+    const duration = Math.round(performance.now() - t0);
+
+    // Update computation log
+    const logList = document.getElementById('task-log-list');
+    if (logList) {
+        const placeholder = logList.querySelector('.task-log-placeholder');
+        if (placeholder) logList.innerHTML = '';
+
+        const li = document.createElement('li');
+        li.className = 'task-log-item';
+        const time = new Date().toLocaleTimeString();
+        li.innerHTML = error
+            ? `[${time}] <span class="text-error">Failed:</span> ${valA} ${op} ${valB} &rarr; <span class="text-error-detail">${error}</span>`
+            : `[${time}] <span class="text-success">Success:</span> ${valA} ${op} ${valB} = <span class="cell-bold">${result}</span>`;
+        logList.insertBefore(li, logList.firstChild);
+    }
+
+    // Send result back
+    socket.send(JSON.stringify({
+        type: 'task_result',
+        admin_channel: data.admin_channel,
+        valA, valB, operator: op,
+        result, error, duration,
+    }));
+}
+
+function stopContributing() {
+    if (socket) socket.close();
+}
+
+// ── Event listeners ──────────────────────────────────────
+startBtn.addEventListener('click', startContributing);
+
+toggleCheckbox.addEventListener('change', function() {
+    this.checked ? startContributing() : stopContributing();
+});
+
+window.addEventListener('beforeunload', function() {
+    if (socket) socket.close();
+});

@@ -1,0 +1,164 @@
+/* ── Utilities ─────────────────────────────────────────────── */
+.hidden { display: none; }
+
+/* ── Layout ────────────────────────────────────────────────── */
+.page {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 0 10px;
+}
+
+/* ── Top Control Bar ──────────────────────────────────────── */
+.control-bar {
+    display: none;
+    justify-content: space-between;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.status-connected { font-weight: bold; color: green; }
+.status-disconnected { font-weight: bold; color: red; }
+.status-connecting { font-weight: bold; color: orange; }
+
+/* ── Toggle Switch ────────────────────────────────────────── */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    vertical-align: middle;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .3s;
+    border-radius: 20px;
+}
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+input:checked + .slider { background-color: #28a745; }
+input:checked + .slider:before { transform: translateX(20px); }
+input:disabled + .slider { background-color: #e9ecef; opacity: 0.6; cursor: not-allowed; }
+
+/* ── Agreement Section ────────────────────────────────────── */
+.agreement-textarea {
+    width: 100%;
+    height: 120px;
+    font-family: monospace;
+    resize: none;
+    box-sizing: border-box;
+}
+
+.agreement-label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.agreement-body { margin-bottom: 15px; }
+
+.accept-btn {
+    padding: 10px 20px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+}
+
+/* ── Tab Controls ─────────────────────────────────────────── */
+.tab-container {
+    display: none;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.tab-btn.active {
+    font-weight: bold;
+    background-color: #ddd;
+    border: 1px solid #999;
+}
+.tab-btn.inactive {
+    font-weight: normal;
+    background-color: #f5f5f5;
+    border: 1px solid #ccc;
+}
+
+/* ── Sections ─────────────────────────────────────────────── */
+.section-header {
+    margin-bottom: 10px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+}
+.section-header h2 { margin: 0; }
+
+/* ── Leaderboard Table ────────────────────────────────────── */
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 650px;
+}
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 8px;
+}
+.leaderboard-table thead tr { background-color: #f2f2f2; }
+
+.cell-right { text-align: right; }
+.cell-center { text-align: center; }
+.cell-mono { font-family: monospace; }
+.cell-bold { font-weight: bold; }
+.cell-placeholder {
+    padding: 12px;
+    text-align: center;
+    color: gray;
+    font-style: italic;
+}
+
+.row-offline { color: #888; }
+.credit-positive { color: green; font-weight: bold; }
+
+/* ── Computation Log ──────────────────────────────────────── */
+.task-log-section { margin-top: 25px; }
+
+.task-log-list {
+    font-family: monospace;
+    font-size: 14px;
+    padding-left: 20px;
+}
+.task-log-placeholder {
+    color: gray;
+    list-style-type: none;
+    margin-left: -20px;
+}
+.task-log-item { margin-bottom: 5px; }
+
+.text-success { color: green; font-weight: bold; }
+.text-error { color: red; font-weight: bold; }
+.text-error-detail { color: red; }

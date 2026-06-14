@@ -1,126 +1,81 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crowd Computing Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}">
 </head>
-<body style="font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px;">
-    <h1>Crowd Computing Admin Dashboard</h1>
-    
-    <div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 25px; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <h2 style="margin-top: 0; color: #343a40;">Real-Time System Overview</h2>
-        
-        <p style="font-size: 20px; margin: 15px 0;">
-            Current Connected Devices: 
-            <span id="device-count" style="font-size: 28px; font-weight: bold; color: #007bff;">
-                {{ initial_devices|length }}
-            </span>
-        </p>
+<body class="page">
 
-        <h3 style="margin-top: 20px; margin-bottom: 10px; color: #495057;">Device Registry</h3>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; text-align: left;">
+    <div class="header-bar">
+        <h1>Admin Dashboard</h1>
+        <a href="/">Go to Client Page &rarr;</a>
+    </div>
+
+    <h2>System Overview</h2>
+    <p class="device-count">
+        Current Connected Devices:
+        <strong id="device-count">{{ initial_devices|length }}</strong>
+    </p>
+
+    <h3>Device Registry</h3>
+    <div class="table-scroll">
+        <table border="1" class="device-table">
             <thead>
-                <tr style="background-color: #e9ecef; border-bottom: 2px solid #dee2e6;">
-                    <th style="padding: 12px; font-weight: bold; color: #495057; border: 1px solid #dee2e6;">MAC Address</th>
-                    <th style="padding: 12px; font-weight: bold; color: #495057; border: 1px solid #dee2e6;">IP Address</th>
+                <tr>
+                    <th>Device (MAC \ IP)</th>
                 </tr>
             </thead>
             <tbody id="device-list-tbody">
                 {% if initial_devices %}
                     {% for device in initial_devices %}
-                        <tr style="border-bottom: 1px solid #dee2e6;">
-                            <td style="padding: 10px; border: 1px solid #dee2e6; font-family: monospace;">{{ device.mac }}</td>
-                            <td style="padding: 10px; border: 1px solid #dee2e6; font-family: monospace;">{{ device.ip }}</td>
+                        <tr>
+                            <td class="cell-mono">{{ device.mac }} ({{ device.ip }}) [Credits: {{ device.credits|default:0 }}]</td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr id="no-devices-row">
-                        <td colspan="2" style="padding: 15px; border: 1px solid #dee2e6; text-align: center; color: #868e96; font-style: italic;">
-                            No devices currently connected.
-                        </td>
+                        <td class="cell-placeholder">No devices currently connected.</td>
                     </tr>
                 {% endif %}
             </tbody>
         </table>
-        
-        <div style="font-size: 14px; color: #6c757d;">
-            Dashboard Connection: <span id="dash-status" style="font-weight: bold;">Connecting...</span>
+    </div>
+
+    <h3>Distributed Calculator</h3>
+    <div class="calc-panel">
+        <div class="calc-row">
+            <label class="calc-label">Target Device:</label>
+            <select id="device-select" class="calc-select">
+                <option value="">-- Select Device --</option>
+            </select>
+        </div>
+        <div class="calc-row-inputs">
+            <label class="calc-label">Calculation:</label>
+            <input type="number" id="calc-val-a" placeholder="Operand A" class="calc-input" step="any">
+            <select id="calc-op" class="calc-op-select">
+                <option value="+">+</option>
+                <option value="-">-</option>
+                <option value="*">*</option>
+                <option value="/">/</option>
+            </select>
+            <input type="number" id="calc-val-b" placeholder="Operand B" class="calc-input" step="any">
+        </div>
+        <div class="calc-row-btn">
+            <button id="compute-btn" class="calc-btn">Compute on Selected Device</button>
+        </div>
+        <div class="calc-result">
+            <strong>Result Status:</strong>
+            <span id="calc-status" class="calc-status">Idle</span>
         </div>
     </div>
 
-    <script>
-        const deviceCountSpan = document.getElementById('device-count');
-        const dashStatusSpan = document.getElementById('dash-status');
-        const tbody = document.getElementById('device-list-tbody');
+    <div class="dash-footer">
+        Dashboard Connection: <span id="dash-status">Connecting...</span>
+    </div>
 
-        function updateDeviceTable(devices) {
-            // Update total count
-            deviceCountSpan.innerText = devices.length;
-
-            // Clear current table rows
-            tbody.innerHTML = '';
-
-            if (devices.length === 0) {
-                const tr = document.createElement('tr');
-                tr.id = 'no-devices-row';
-                tr.innerHTML = `
-                    <td colspan="2" style="padding: 15px; border: 1px solid #dee2e6; text-align: center; color: #868e96; font-style: italic;">
-                        No devices currently connected.
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            } else {
-                devices.forEach(device => {
-                    const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid #dee2e6';
-                    tr.innerHTML = `
-                        <td style="padding: 10px; border: 1px solid #dee2e6; font-family: monospace;">${device.mac}</td>
-                        <td style="padding: 10px; border: 1px solid #dee2e6; font-family: monospace;">${device.ip}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            }
-        }
-
-        function connectDashboard() {
-            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsUrl = `${wsProtocol}//${window.location.host}/ws/admin/`;
-
-            const socket = new WebSocket(wsUrl);
-
-            socket.onopen = function(e) {
-                dashStatusSpan.innerText = 'Connected';
-                dashStatusSpan.style.color = '#28a745';
-                console.log('Admin WebSocket connection established.');
-            };
-
-            socket.onmessage = function(e) {
-                try {
-                    const data = JSON.parse(e.data);
-                    if (data.devices !== undefined) {
-                        updateDeviceTable(data.devices);
-                    }
-                } catch (err) {
-                    console.error('Error parsing WebSocket message:', err);
-                }
-            };
-
-            socket.onclose = function(e) {
-                dashStatusSpan.innerText = 'Disconnected (Attempting Reconnect...)';
-                dashStatusSpan.style.color = '#dc3545';
-                console.log('Admin WebSocket connection closed. Reconnecting in 3 seconds...');
-                setTimeout(connectDashboard, 3000);
-            };
-
-            socket.onerror = function(err) {
-                console.error('Admin WebSocket Error:', err);
-                socket.close();
-            };
-        }
-
-        // Initialize dashboard connection
-        connectDashboard();
-    </script>
+    <script src="{% static 'core/js/admin.js' %}"></script>
 </body>
 </html>
