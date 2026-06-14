@@ -71,7 +71,6 @@ Distributed Crowd Computing Web Server/
 │   ├── urls.py                   # HTTP URL routing
 │   └── views.py                  # HTTP views
 ├── .env                          # Local environment settings (tracked)
-├── .env.example                  # Environment template
 ├── db.sqlite3                    # Fallback database
 ├── manage.py
 ├── requirements.txt              # Project dependencies
