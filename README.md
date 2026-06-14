@@ -70,7 +70,7 @@ Distributed Crowd Computing Web Server/
 │   ├── routing.py                # WebSocket routing
 │   ├── urls.py                   # HTTP URL routing
 │   └── views.py                  # HTTP views
-├── .env                          # Local environment settings (ignored)
+├── .env                          # Local environment settings (tracked)
 ├── .env.example                  # Environment template
 ├── db.sqlite3                    # Fallback database
 ├── manage.py
@@ -92,11 +92,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
-Open `.env` and fill in your connection string:
+The `.env` file is already pre-configured and tracked in the repository. If you need to point to a different database instance, edit the `DATABASE_URL` line inside `.env`:
 ```env
 DATABASE_URL=postgresql://neondb_owner:password@your-pooler-url.neon.tech/neondb?sslmode=require
 ```
