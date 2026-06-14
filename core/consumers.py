@@ -1,20 +1,32 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.db import database_sync_to_async
+from .models import DeviceStats
 
 # In-memory registries (reset on server restart).
 # connected_clients: channel_name -> device info dict
-# historical_data:   mac -> persistent stats dict
 connected_clients = {}
-historical_data = {}
+_db_status_reset_done = False
 
 CREDIT_SUCCESS = 10
 CREDIT_ERROR = 2
+
+@database_sync_to_async
+def reset_all_device_statuses():
+    DeviceStats.objects.update(status='Disconnected')
+
+
 
 
 class ClientConsumer(AsyncWebsocketConsumer):
     """Handles WebSocket connections from client contributor pages."""
 
     async def connect(self):
+        global _db_status_reset_done
+        if not _db_status_reset_done:
+            _db_status_reset_done = True
+            await reset_all_device_statuses()
+
         ip = self.scope['client'][0] if self.scope.get('client') else 'Unknown'
         connected_clients[self.channel_name] = {
             'ip': ip,
@@ -32,8 +44,8 @@ class ClientConsumer(AsyncWebsocketConsumer):
         info = connected_clients.pop(self.channel_name, None)
         if info:
             mac = info.get('mac')
-            if mac and mac in historical_data:
-                historical_data[mac]['status'] = 'Disconnected'
+            if mac and mac != 'Pending...':
+                await self._update_device_status(mac, 'Disconnected')
 
         await self.channel_layer.group_discard('clients_updates', self.channel_name)
         await self._broadcast_all()
@@ -60,26 +72,14 @@ class ClientConsumer(AsyncWebsocketConsumer):
 
         client['mac'] = mac
 
-        # Create or restore historical record
-        if mac not in historical_data:
-            historical_data[mac] = {
-                'credits': 0,
-                'last_task': 'None',
-                'last_duration': '-',
-                'last_credit': 0,
-                'ip': client['ip'],
-                'status': 'Connected',
-            }
-        else:
-            historical_data[mac]['status'] = 'Connected'
-            historical_data[mac]['ip'] = client['ip']
+        # Create or restore record in database
+        device = await self._get_or_create_device(mac, client['ip'])
 
         # Sync restored stats into the active connection
-        hist = historical_data[mac]
-        client['credits'] = hist['credits']
-        client['last_task'] = hist['last_task']
-        client['last_duration'] = hist['last_duration']
-        client['last_credit'] = hist['last_credit']
+        client['credits'] = device.credits
+        client['last_task'] = device.last_task
+        client['last_duration'] = device.last_duration
+        client['last_credit'] = device.last_credit
 
         await self._broadcast_all()
 
@@ -94,23 +94,19 @@ class ClientConsumer(AsyncWebsocketConsumer):
         client = connected_clients.get(self.channel_name, {})
         mac = client.get('mac')
 
-        if mac and mac != 'Pending...' and mac in historical_data:
+        if mac and mac != 'Pending...':
             task_str = f"{data.get('valA', '')} {data.get('operator', '')} {data.get('valB', '')}"
             credit = CREDIT_SUCCESS if not error else CREDIT_ERROR
             duration_str = f'{duration}ms'
 
-            # Update history
-            hist = historical_data[mac]
-            hist['credits'] += credit
-            hist['last_task'] = task_str
-            hist['last_duration'] = duration_str
-            hist['last_credit'] = credit
-
-            # Sync to active connection
-            client['credits'] = hist['credits']
-            client['last_task'] = task_str
-            client['last_duration'] = duration_str
-            client['last_credit'] = credit
+            # Update history in database
+            device = await self._update_device_task_result(mac, task_str, duration_str, credit)
+            if device:
+                # Sync to active connection
+                client['credits'] = device.credits
+                client['last_task'] = task_str
+                client['last_duration'] = duration_str
+                client['last_credit'] = credit
 
         # Forward result to admin
         if admin_channel:
@@ -157,32 +153,68 @@ class ClientConsumer(AsyncWebsocketConsumer):
         })
 
     async def _broadcast_leaderboard(self):
-        leaderboard = sorted(
-            [
-                {
-                    'mac': mac,
-                    'ip': d.get('ip', 'Unknown'),
-                    'last_task': d.get('last_task', 'None'),
-                    'last_duration': d.get('last_duration', '-'),
-                    'last_credit': d.get('last_credit', 0),
-                    'credits': d.get('credits', 0),
-                    'status': d.get('status', 'Disconnected'),
-                }
-                for mac, d in historical_data.items()
-            ],
-            key=lambda x: x['credits'],
-            reverse=True,
-        )
+        leaderboard = await self._get_all_leaderboard_devices()
         await self.channel_layer.group_send('clients_updates', {
             'type': 'client.update_leaderboard',
             'leaderboard': leaderboard,
         })
+
+    # ── Database Sync Helpers ─────────────────────────────────────
+
+    @database_sync_to_async
+    def _get_or_create_device(self, mac, ip):
+        device, created = DeviceStats.objects.get_or_create(
+            mac=mac,
+            defaults={
+                'ip': ip,
+                'credits': 0,
+                'last_task': 'None',
+                'last_duration': '-',
+                'last_credit': 0,
+                'status': 'Connected',
+            }
+        )
+        if not created:
+            device.ip = ip
+            device.status = 'Connected'
+            device.save()
+        return device
+
+    @database_sync_to_async
+    def _update_device_task_result(self, mac, task_str, duration_str, credit):
+        try:
+            device = DeviceStats.objects.get(mac=mac)
+            device.credits += credit
+            device.last_task = task_str
+            device.last_duration = duration_str
+            device.last_credit = credit
+            device.save()
+            return device
+        except DeviceStats.DoesNotExist:
+            return None
+
+    @database_sync_to_async
+    def _update_device_status(self, mac, status):
+        DeviceStats.objects.filter(mac=mac).update(status=status)
+
+    @database_sync_to_async
+    def _get_all_leaderboard_devices(self):
+        return list(
+            DeviceStats.objects.values(
+                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
+            ).order_by('-credits')
+        )
 
 
 class AdminConsumer(AsyncWebsocketConsumer):
     """Handles WebSocket connections from the admin dashboard."""
 
     async def connect(self):
+        global _db_status_reset_done
+        if not _db_status_reset_done:
+            _db_status_reset_done = True
+            await reset_all_device_statuses()
+
         await self.channel_layer.group_add('admin_updates', self.channel_name)
         await self.accept()
         await self.send(text_data=json.dumps({
@@ -211,8 +243,35 @@ class AdminConsumer(AsyncWebsocketConsumer):
                         'error': 'Selected device is no longer connected.',
                         'result': None,
                     }))
+            elif data.get('type') == 'clear_leaderboard':
+                await self._clear_all_leaderboard_data()
         except Exception as e:
             print(f'AdminConsumer error: {e}')
+
+    async def _clear_all_leaderboard_data(self):
+        await self._db_clear_leaderboard()
+
+        for client in connected_clients.values():
+            client['credits'] = 0
+            client['last_task'] = 'None'
+            client['last_duration'] = '-'
+            client['last_credit'] = 0
+
+        # Broadcast update to admins
+        await self.channel_layer.group_send('admin_updates', {
+            'type': 'admin.update_devices',
+            'devices': list(connected_clients.values()),
+        })
+
+        # Broadcast update to clients
+        await self.channel_layer.group_send('clients_updates', {
+            'type': 'client.update_leaderboard',
+            'leaderboard': [],
+        })
+
+    @database_sync_to_async
+    def _db_clear_leaderboard(self):
+        DeviceStats.objects.all().delete()
 
     # ── Channel layer event handlers ──────────────────────────────
 

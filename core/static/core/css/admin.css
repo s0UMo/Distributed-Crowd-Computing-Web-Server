@@ -1,104 +1,180 @@
-/* ── Layout ────────────────────────────────────────────────── */
-.page {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 0 10px;
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f0f0;
+    color: #1a1a1a;
+    padding: 20px;
+    min-height: 100vh;
 }
 
-/* ── Header Bar ───────────────────────────────────────────── */
-.header-bar {
+/* ── Header ───────────────────────────────────────────────── */
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    border-bottom: 1px solid #ccc;
-    padding-bottom: 15px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ddd;
 }
-.header-bar h1 { margin: 0; }
-.header-bar a { font-weight: bold; }
+.header h1 { font-size: 22px; font-weight: 700; }
+.header a { font-size: 14px; color: #555; text-decoration: none; }
+.header a:hover { color: #000; }
 
-/* ── System Overview ──────────────────────────────────────── */
-.device-count {
-    font-size: 18px;
+/* ── Bento Grid ───────────────────────────────────────────── */
+.bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 860px;
+    margin: 0 auto;
 }
-.device-count strong { color: blue; }
 
-/* ── Device Registry Table ────────────────────────────────── */
+/* ── Card Base ────────────────────────────────────────────── */
+.card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+}
+.card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+/* ── Stat Cards (Row 1) ──────────────────────────────────── */
+.card-label {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+.card-value {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.card-status .card-value { font-size: 16px; }
+.card-actions { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* ── Clear Button ─────────────────────────────────────────── */
+.clear-btn {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    transition: background 0.15s;
+}
+.clear-btn:hover { background: #c0392b; }
+.clear-btn:active { background: #a93226; }
+
+/* ── Spanning Cards ───────────────────────────────────────── */
+.card-registry { grid-column: span 3; }
+.card-calc     { grid-column: span 3; }
+
+/* ── Device Table ─────────────────────────────────────────── */
 .table-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    margin-bottom: 20px;
 }
-
 .device-table {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
-    min-width: 450px;
+    font-size: 14px;
 }
 .device-table th,
-.device-table td {
-    padding: 8px;
-}
-.device-table thead tr { background-color: #f2f2f2; }
-.device-table .cell-mono { font-family: monospace; }
-.device-table .cell-placeholder {
-    padding: 12px;
-    text-align: center;
-    color: gray;
-    font-style: italic;
-}
+.device-table td { padding: 10px 12px; text-align: left; }
+.device-table th { background: #f7f7f7; font-size: 12px; text-transform: uppercase; color: #666; letter-spacing: 0.3px; border-bottom: 2px solid #eee; }
+.device-table td { border-bottom: 1px solid #f0f0f0; }
+.device-table tr:last-child td { border-bottom: none; }
+.cell-mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
+.cell-placeholder { text-align: center; color: #aaa; font-style: italic; padding: 24px; }
 
-/* ── Calculator Panel ─────────────────────────────────────── */
-.calc-panel {
-    border: 1px solid #ccc;
-    padding: 15px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    background-color: #fafafa;
-}
-
-.calc-row {
-    margin-bottom: 10px;
-}
-.calc-row-inputs {
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.calc-row-btn { margin-bottom: 15px; }
-
+/* ── Calculator ───────────────────────────────────────────── */
+.calc-field { margin-bottom: 14px; }
 .calc-label {
-    font-weight: bold;
-    display: inline-block;
-    width: 120px;
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
 }
-
-.calc-select { padding: 5px; width: 300px; }
-.calc-input { padding: 5px; width: 90px; }
-.calc-op-select { padding: 5px; width: 50px; }
-.calc-btn { padding: 6px 15px; font-weight: bold; cursor: pointer; }
+.calc-select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.calc-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.calc-input {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.calc-op-select {
+    width: 52px;
+    padding: 8px 4px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.compute-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    transition: background 0.15s;
+    margin-bottom: 14px;
+}
+.compute-btn:hover { background: #333; }
+.compute-btn:active { background: #000; }
 
 .calc-result {
-    border-top: 1px solid #ddd;
-    padding-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    font-size: 14px;
 }
-.calc-status {
-    color: gray;
-    font-family: monospace;
-}
-
-/* ── Footer Status ────────────────────────────────────────── */
-.dash-footer {
-    font-size: 13px;
-    color: gray;
-    margin-bottom: 20px;
-}
-.dash-footer span { font-weight: bold; }
+.calc-result-label { color: #888; margin-right: 6px; }
+.calc-status { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
 
 /* ── Status Colors ────────────────────────────────────────── */
-.status-idle    { color: gray; }
-.status-pending { color: orange; }
-.status-success { color: green; }
-.status-error   { color: red; }
+.status-idle    { color: #aaa; }
+.status-pending { color: #e67e22; }
+.status-success { color: #27ae60; }
+.status-error   { color: #e74c3c; }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 600px) {
+    .bento { grid-template-columns: 1fr; }
+    .card-registry,
+    .card-calc { grid-column: span 1; }
+    .header { flex-direction: column; gap: 8px; align-items: flex-start; }
+}

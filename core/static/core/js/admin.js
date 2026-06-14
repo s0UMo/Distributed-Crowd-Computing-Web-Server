@@ -11,6 +11,7 @@ const valBInput       = document.getElementById('calc-val-b');
 const opSelect        = document.getElementById('calc-op');
 const computeBtn      = document.getElementById('compute-btn');
 const calcStatus      = document.getElementById('calc-status');
+const clearLeaderboardBtn = document.getElementById('clear-leaderboard-btn');
 
 // ── Status helpers ───────────────────────────────────────
 function setCalcStatus(text, statusClass) {
@@ -20,7 +21,7 @@ function setCalcStatus(text, statusClass) {
 
 function setDashStatus(text, statusClass) {
     dashStatusSpan.innerText = text;
-    dashStatusSpan.className = statusClass;
+    dashStatusSpan.className = 'card-value ' + statusClass;
 }
 
 // ── Device table renderer ────────────────────────────────
@@ -85,6 +86,24 @@ computeBtn.addEventListener('click', function() {
         setCalcStatus('Error: Dashboard is not connected to server.', 'status-error');
     }
 });
+
+// ── Clear Leaderboard Button ─────────────────────────────
+if (clearLeaderboardBtn) {
+    clearLeaderboardBtn.addEventListener('click', function() {
+        if (!confirm('Are you sure you want to clear the entire leaderboard database? This action is irreversible.')) {
+            return;
+        }
+
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+                type: 'clear_leaderboard'
+            }));
+            alert('Leaderboard clear request sent.');
+        } else {
+            alert('Error: Dashboard is not connected to server.');
+        }
+    });
+}
 
 // ── WebSocket connection ─────────────────────────────────
 function connectDashboard() {

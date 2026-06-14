@@ -7,30 +7,45 @@
     <title>Distributed Crowd Computing Client</title>
     <link rel="stylesheet" href="{% static 'core/css/client.css' %}">
 </head>
-<body class="page">
+<body>
 
-    <!-- Top Control Bar -->
-    <div id="top-control-bar" class="control-bar">
-        <div>Device MAC: <code id="device-mac">Generating...</code></div>
-        <div>
-            Status: <span id="status-text" class="status-disconnected">Disconnected</span>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            Contribution:
-            <label class="switch">
-                <input type="checkbox" id="toggle-contrib-checkbox" disabled>
-                <span class="slider"></span>
-            </label>
+    <!-- Header -->
+    <header class="header">
+        <h1>Client Dashboard</h1>
+    </header>
+
+    <!-- Bento Grid -->
+    <div class="bento">
+
+        <!-- Top Control Bar (initially hidden, shown when accepted) -->
+        <div id="top-control-bar" class="control-grid-wrapper hidden">
+            <div class="card card-mac">
+                <div class="card-label">Device MAC</div>
+                <div class="card-value cell-mono" id="device-mac">Generating...</div>
+            </div>
+            
+            <div class="card card-status">
+                <div class="card-label">Connection Status</div>
+                <div class="card-value" id="status-text">Disconnected</div>
+            </div>
+            
+            <div class="card card-toggle">
+                <div class="card-label">Contribution</div>
+                <div class="card-value val-flex">
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-contrib-checkbox" disabled>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <h1>Distributed Crowd Computing Client</h1>
-
-    <!-- 1. Agreement Section -->
-    <div id="agreement-section" class="hidden">
-        <p>Please read and accept the agreement below to start contributing your device's computational power to the crowd.</p>
-        <div class="agreement-body">
-            <label class="agreement-label">User Agreement:</label>
-            <textarea id="agreement" readonly class="agreement-textarea">
+        <!-- 1. Agreement Section -->
+        <div id="agreement-section" class="card card-agreement hidden">
+            <h2 class="card-title">User Agreement</h2>
+            <p class="card-desc">Please read and accept the agreement below to start contributing your device's computational power to the crowd.</p>
+            <div class="agreement-body">
+                <textarea id="agreement" readonly class="agreement-textarea">
 USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
 =============================================
 
@@ -39,52 +54,50 @@ USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
 2. Network Usage: The connection remains open in the background to indicate your device availability. Small keep-alive payloads will be exchanged.
 
 3. Disconnection: You are free to stop contributing at any time by using the toggle on top or simply closing this browser tab.
-            </textarea>
+                </textarea>
+            </div>
+            <button id="start-btn" class="accept-btn">Accept & Start Contributing</button>
         </div>
-        <button id="start-btn" class="accept-btn">Accept & Start Contributing</button>
-    </div>
 
-    <!-- Tab Controls -->
-    <div id="tab-container" class="tab-container">
-        <button id="tab-leaderboard-btn" class="tab-btn active">Leaderboard</button>
-        <button id="tab-computations-btn" class="tab-btn inactive">Recent Contributions</button>
-    </div>
+        <!-- Tab Controls -->
+        <div id="tab-container" class="tab-container hidden">
+            <button id="tab-leaderboard-btn" class="tab-btn active">Leaderboard</button>
+            <button id="tab-computations-btn" class="tab-btn inactive">Recent Contributions</button>
+        </div>
 
-    <!-- 2. Leaderboard Section -->
-    <div id="leaderboard-section" class="hidden">
-        <div class="section-header">
-            <h2>Leaderboard</h2>
+        <!-- 2. Leaderboard Section -->
+        <div id="leaderboard-section" class="card card-leaderboard hidden">
+            <h2 class="card-title">Leaderboard</h2>
+            <p class="card-desc">Active and historical contributors based on total credit accumulated:</p>
+            <div class="table-scroll">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th class="cell-center" style="width: 70px;">Rank</th>
+                            <th>Device (MAC \ IP)</th>
+                            <th>Last Task</th>
+                            <th class="cell-right">Time (ms)</th>
+                            <th class="cell-right">Credit</th>
+                            <th class="cell-right">Total Credit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody">
+                        <tr>
+                            <td colspan="6" class="cell-placeholder">Waiting for leaderboard updates...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <p>Active and historical contributors based on total credit accumulated:</p>
-        <div class="table-scroll">
-            <table border="1" class="leaderboard-table">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Mac\IP</th>
-                        <th>Task</th>
-                        <th class="cell-right">Time(ms)</th>
-                        <th class="cell-right">Credit</th>
-                        <th class="cell-right">Total Credit</th>
-                    </tr>
-                </thead>
-                <tbody id="leaderboard-tbody">
-                    <tr>
-                        <td colspan="6" class="cell-placeholder">Waiting for leaderboard updates...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
-    <!-- 3. Computation Log Section -->
-    <div id="task-log-section" class="task-log-section hidden">
-        <div class="section-header">
-            <h2>Recent Contributions</h2>
+        <!-- 3. Computation Log Section -->
+        <div id="task-log-section" class="card card-log hidden">
+            <h2 class="card-title">Recent Contributions</h2>
+            <ul id="task-log-list" class="task-log-list">
+                <li class="task-log-placeholder">No computations received yet.</li>
+            </ul>
         </div>
-        <ul id="task-log-list" class="task-log-list">
-            <li class="task-log-placeholder">No computations received yet.</li>
-        </ul>
+
     </div>
 
     <script src="{% static 'core/js/client.js' %}"></script>
