@@ -34,9 +34,12 @@ function updateLeaderboardTable(leaderboard) {
         const creditClass = row.last_credit > 0 ? 'credit-positive' : '';
         const creditText = row.last_credit > 0 ? '+' + row.last_credit : '0';
 
+        const isSelf = (row.mac === deviceMac);
+        const deviceDisplay = isSelf ? `${row.mac} (You)` : `${row.mac} (${row.ip})`;
+
         tr.innerHTML = `
             <td class="cell-center cell-bold">${rank}</td>
-            <td class="cell-mono">${row.mac} (${row.ip})${offline}</td>
+            <td class="cell-mono">${deviceDisplay}${offline}</td>
             <td>${row.last_task}</td>
             <td class="cell-right cell-mono">${row.last_duration}</td>
             <td class="cell-right cell-mono ${creditClass}">${creditText}</td>
