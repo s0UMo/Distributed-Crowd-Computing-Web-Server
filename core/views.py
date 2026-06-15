@@ -9,7 +9,10 @@ def client_view(request):
 
 def admin_dashboard_view(request):
     """Renders the admin dashboard with the initial list of connected devices."""
+    devices = list(connected_clients.values())
+    leaderboard = sorted(devices, key=lambda x: x.get('credits', 0), reverse=True)
     context = {
-        'initial_devices': list(connected_clients.values())
+        'initial_devices': devices,
+        'initial_leaderboard': leaderboard
     }
     return render(request, 'admin.html', context)

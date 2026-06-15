@@ -12,31 +12,29 @@
     <!-- Header -->
     <header class="header">
         <h1>Client Dashboard</h1>
+        
+        <!-- Toggle inside navbar/header (hidden initially) -->
+        <div id="top-control-bar" class="nav-toggle-wrapper hidden">
+            <span class="nav-toggle-label">Contribution:</span>
+            <label class="switch">
+                <input type="checkbox" id="toggle-contrib-checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </div>
     </header>
 
     <!-- Bento Grid -->
     <div class="bento">
 
-        <!-- Top Control Bar (initially hidden, shown when accepted) -->
-        <div id="top-control-bar" class="control-grid-wrapper hidden">
-            <div class="card card-mac">
-                <div class="card-label">Device MAC</div>
-                <div class="card-value cell-mono" id="device-mac">Generating...</div>
+        <!-- Merged MAC and Connection Status Card -->
+        <div id="merged-info-card" class="card card-info hidden">
+            <div class="info-item">
+                <span class="info-label">Device MAC:</span>
+                <span id="device-mac" class="info-value cell-mono">Generating...</span>
             </div>
-            
-            <div class="card card-status">
-                <div class="card-label">Connection Status</div>
-                <div class="card-value" id="status-text">Disconnected</div>
-            </div>
-            
-            <div class="card card-toggle">
-                <div class="card-label">Contribution</div>
-                <div class="card-value val-flex">
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-contrib-checkbox" disabled>
-                        <span class="slider"></span>
-                    </label>
-                </div>
+            <div class="info-item">
+                <span class="info-label">Status:</span>
+                <span id="status-text" class="status-disconnected">Disconnected</span>
             </div>
         </div>
 

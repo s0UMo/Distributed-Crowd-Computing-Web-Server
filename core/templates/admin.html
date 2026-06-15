@@ -12,28 +12,22 @@
     <!-- Header -->
     <header class="header">
         <h1>Admin Dashboard</h1>
+        <div class="admin-header-stats">
+            <div class="stat-item">
+                <span class="stat-label">Devices:</span>
+                <span id="device-count" class="stat-value">{{ initial_devices|length }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Status:</span>
+                <span id="dash-status" class="stat-value status-error">Connecting...</span>
+            </div>
+        </div>
     </header>
 
     <!-- Bento Grid -->
     <div class="bento">
 
-        <!-- Row 1: Stats cards -->
-        <div class="card card-devices">
-            <div class="card-label">Connected Devices</div>
-            <div class="card-value" id="device-count">{{ initial_devices|length }}</div>
-        </div>
-
-        <div class="card card-status">
-            <div class="card-label">Dashboard</div>
-            <div class="card-value" id="dash-status">Connecting...</div>
-        </div>
-
-        <div class="card card-actions">
-            <div class="card-label">Actions</div>
-            <button id="clear-leaderboard-btn" class="clear-btn">Clear Leaderboard</button>
-        </div>
-
-        <!-- Row 2: Device Registry (full width) -->
+        <!-- Device Registry (left column) -->
         <div class="card card-registry">
             <h2 class="card-title">Device Registry</h2>
             <div class="table-scroll">
@@ -60,7 +54,7 @@
             </div>
         </div>
 
-        <!-- Row 3: Calculator (full width) -->
+        <!-- Distributed Calculator (right column top) -->
         <div class="card card-calc">
             <h2 class="card-title">Distributed Calculator</h2>
 
@@ -90,6 +84,53 @@
             <div class="calc-result">
                 <span class="calc-result-label">Result:</span>
                 <span id="calc-status" class="calc-status">Idle</span>
+            </div>
+        </div>
+
+        <!-- Leaderboard (right column bottom) -->
+        <div class="card card-admin-leaderboard">
+            <div class="card-header-flex">
+                <h2 class="card-title-no-border">Leaderboard</h2>
+                <button id="clear-leaderboard-btn" class="icon-btn" title="Clear Leaderboard">
+                    <svg class="dustbin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="table-scroll">
+                <table class="admin-leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th class="cell-center" style="width: 50px;">#</th>
+                            <th>Device</th>
+                            <th class="cell-right">Total Credits</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-leaderboard-tbody">
+                        {% if initial_leaderboard %}
+                            {% for d in initial_leaderboard %}
+                                <tr>
+                                    <td class="cell-center cell-bold">
+                                        {% if forloop.counter == 1 %}🥇 1
+                                        {% elif forloop.counter == 2 %}🥈 2
+                                        {% elif forloop.counter == 3 %}🥉 3
+                                        {% else %}{{ forloop.counter }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="cell-mono">{{ d.mac }}</td>
+                                    <td class="cell-right cell-mono cell-bold">{{ d.credits|default:0 }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="cell-placeholder">Waiting for updates...</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
             </div>
         </div>
 

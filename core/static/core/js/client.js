@@ -2,6 +2,7 @@ let socket = null;
 
 // ── Element references ───────────────────────────────────
 const topControlBar    = document.getElementById('top-control-bar');
+const mergedInfoCard   = document.getElementById('merged-info-card');
 const macDisplay       = document.getElementById('device-mac');
 const statusText       = document.getElementById('status-text');
 const toggleCheckbox   = document.getElementById('toggle-contrib-checkbox');
@@ -72,6 +73,7 @@ function setUIState(state) {
     const connected = (state === 'connected');
 
     accepted ? show(topControlBar)    : hide(topControlBar);
+    accepted ? show(mergedInfoCard)   : hide(mergedInfoCard);
     accepted ? hide(agreementSection) : show(agreementSection);
     accepted ? show(tabContainer)     : hide(tabContainer);
     hide(leaderboardSection);

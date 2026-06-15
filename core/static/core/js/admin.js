@@ -12,6 +12,7 @@ const opSelect        = document.getElementById('calc-op');
 const computeBtn      = document.getElementById('compute-btn');
 const calcStatus      = document.getElementById('calc-status');
 const clearLeaderboardBtn = document.getElementById('clear-leaderboard-btn');
+const adminLeaderboardTbody = document.getElementById('admin-leaderboard-tbody');
 
 // ── Status helpers ───────────────────────────────────────
 function setCalcStatus(text, statusClass) {
@@ -21,7 +22,7 @@ function setCalcStatus(text, statusClass) {
 
 function setDashStatus(text, statusClass) {
     dashStatusSpan.innerText = text;
-    dashStatusSpan.className = 'card-value ' + statusClass;
+    dashStatusSpan.className = 'stat-value ' + statusClass;
 }
 
 // ── Device table renderer ────────────────────────────────
@@ -38,6 +39,31 @@ function updateDeviceTable(devices) {
         const tr = document.createElement('tr');
         tr.innerHTML = `<td class="cell-mono">${d.mac} (${d.ip}) [Credits: ${d.credits || 0}]</td>`;
         tbody.appendChild(tr);
+    });
+}
+
+function updateAdminLeaderboard(devices) {
+    if (!adminLeaderboardTbody) return;
+    
+    // Sort devices by total credits descending
+    const sorted = [...devices].sort((a, b) => (b.credits || 0) - (a.credits || 0));
+    adminLeaderboardTbody.innerHTML = '';
+
+    if (sorted.length === 0) {
+        adminLeaderboardTbody.innerHTML = '<tr><td colspan="3" class="cell-placeholder">No device history.</td></tr>';
+        return;
+    }
+
+    const medals = ['🥇 1', '🥈 2', '🥉 3'];
+    sorted.forEach((d, i) => {
+        const tr = document.createElement('tr');
+        const rank = i < 3 ? medals[i] : `${i + 1}`;
+        tr.innerHTML = `
+            <td class="cell-center cell-bold">${rank}</td>
+            <td class="cell-mono">${d.mac}</td>
+            <td class="cell-right cell-mono cell-bold">${d.credits || 0}</td>
+        `;
+        adminLeaderboardTbody.appendChild(tr);
     });
 }
 
@@ -120,7 +146,11 @@ function connectDashboard() {
             if (data.devices !== undefined) {
                 updateDeviceTable(data.devices);
                 updateDeviceSelect(data.devices);
-            } else if (data.type === 'calculation_result') {
+            }
+            if (data.leaderboard !== undefined) {
+                updateAdminLeaderboard(data.leaderboard);
+            }
+            if (data.type === 'calculation_result') {
                 if (data.error) {
                     setCalcStatus(`Error from [${data.client_mac}]: ${data.error}`, 'status-error');
                 } else {

@@ -1,26 +1,61 @@
 /* ── Reset & Base ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+html, body {
+    overflow-x: hidden;
+}
+
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: #f0f0f0;
     color: #1a1a1a;
-    padding: 20px;
+    padding: 0 20px 20px 20px;
     min-height: 100vh;
 }
 
 /* ── Header ───────────────────────────────────────────────── */
 .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f0f0f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    padding-top: 20px;
     padding-bottom: 16px;
+    margin-bottom: 20px;
     border-bottom: 1px solid #ddd;
 }
 .header h1 { font-size: 22px; font-weight: 700; }
 .header a { font-size: 14px; color: #555; text-decoration: none; }
 .header a:hover { color: #000; }
+
+.admin-header-stats {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.stat-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+.stat-value {
+    font-size: 14px;
+    font-weight: 700;
+}
+.header #dash-status {
+    font-size: 14px;
+    font-weight: 700;
+}
 
 /* ── Bento Grid ───────────────────────────────────────────── */
 .bento {
@@ -46,40 +81,11 @@ body {
     border-bottom: 1px solid #eee;
 }
 
-/* ── Stat Cards (Row 1) ──────────────────────────────────── */
-.card-label {
-    font-size: 12px;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-}
-.card-value {
-    font-size: 28px;
-    font-weight: 700;
-}
-
-.card-status .card-value { font-size: 16px; }
-.card-actions { display: flex; flex-direction: column; justify-content: space-between; }
-
-/* ── Clear Button ─────────────────────────────────────────── */
-.clear-btn {
-    padding: 10px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    background: #e74c3c;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    transition: background 0.15s;
-}
-.clear-btn:hover { background: #c0392b; }
-.clear-btn:active { background: #a93226; }
 
 /* ── Spanning Cards ───────────────────────────────────────── */
-.card-registry { grid-column: span 3; }
-.card-calc     { grid-column: span 3; }
+.card-registry { grid-column: span 2; grid-row: span 2; }
+.card-calc     { grid-column: span 1; padding: 16px; }
+.card-admin-leaderboard { grid-column: span 1; padding: 16px; }
 
 /* ── Device Table ─────────────────────────────────────────── */
 .table-scroll {
@@ -99,21 +105,88 @@ body {
 .cell-mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
 .cell-placeholder { text-align: center; color: #aaa; font-style: italic; padding: 24px; }
 
+/* ── Admin Leaderboard Table & Header ─────────────────────── */
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+.card-title-no-border {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.icon-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    color: #e74c3c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s, color 0.15s;
+}
+.icon-btn:hover {
+    background-color: #fde8e8;
+    color: #c0392b;
+}
+.icon-btn:active {
+    background-color: #fcd2d2;
+}
+.dustbin-icon {
+    width: 18px;
+    height: 18px;
+}
+.admin-leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.admin-leaderboard-table th,
+.admin-leaderboard-table td {
+    padding: 8px 10px;
+    text-align: left;
+}
+.admin-leaderboard-table th {
+    background: #f7f7f7;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid #eee;
+}
+.admin-leaderboard-table td {
+    border-bottom: 1px solid #f0f0f0;
+}
+.admin-leaderboard-table tr:last-child td {
+    border-bottom: none;
+}
+.cell-right { text-align: right; }
+.cell-center { text-align: center; }
+.cell-bold { font-weight: 600; }
+
 /* ── Calculator ───────────────────────────────────────────── */
-.calc-field { margin-bottom: 14px; }
+.calc-field { margin-bottom: 10px; }
 .calc-label {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     color: #666;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 .calc-select {
     width: 100%;
-    padding: 8px 10px;
-    font-size: 14px;
+    padding: 6px 8px;
+    font-size: 13px;
     border: 1px solid #ddd;
     border-radius: 8px;
     background: #fafafa;
@@ -125,16 +198,17 @@ body {
 }
 .calc-input {
     flex: 1;
-    padding: 8px 10px;
-    font-size: 14px;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 13px;
     border: 1px solid #ddd;
     border-radius: 8px;
     background: #fafafa;
 }
 .calc-op-select {
-    width: 52px;
-    padding: 8px 4px;
-    font-size: 16px;
+    width: 46px;
+    padding: 6px 4px;
+    font-size: 14px;
     font-weight: 700;
     text-align: center;
     border: 1px solid #ddd;
@@ -143,8 +217,8 @@ body {
 }
 .compute-btn {
     width: 100%;
-    padding: 10px;
-    font-size: 14px;
+    padding: 8px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     background: #1a1a1a;
@@ -152,7 +226,7 @@ body {
     border: none;
     border-radius: 8px;
     transition: background 0.15s;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 .compute-btn:hover { background: #333; }
 .compute-btn:active { background: #000; }
@@ -173,8 +247,95 @@ body {
 
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 600px) {
-    .bento { grid-template-columns: 1fr; }
-    .card-registry,
-    .card-calc { grid-column: span 1; }
-    .header { flex-direction: column; gap: 8px; align-items: flex-start; }
+    body { padding: 0 10px 10px 10px; }
+    .header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 14px;
+        padding-top: 10px;
+    }
+    .header h1 { font-size: 18px; }
+    .admin-header-stats {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .bento {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    /* Compact card padding on mobile */
+    .card {
+        padding: 12px;
+        border-radius: 8px;
+    }
+    
+    .card-title {
+        font-size: 13px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+    }
+    
+    /* Bento grid columns on mobile */
+    .card-registry {
+        grid-column: span 2;
+    }
+    
+    .card-calc {
+        grid-column: span 2;
+    }
+    
+    .card-admin-leaderboard {
+        grid-column: span 2;
+    }
+
+    .icon-btn {
+        padding: 10px; /* Touch target expansion */
+    }
+    
+    /* Touch target optimizations */
+    
+    .device-table th,
+    .device-table td {
+        padding: 8px;
+        font-size: 12px;
+    }
+    
+    .calc-field {
+        margin-bottom: 10px;
+    }
+    .calc-label {
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+    
+    /* Scale input controls to >= 44px touch targets and prevent iOS auto-zoom */
+    .calc-select {
+        padding: 12px 10px;
+        font-size: 16px !important;
+    }
+    .calc-input {
+        padding: 12px 10px;
+        font-size: 16px !important;
+    }
+    .calc-op-select {
+        padding: 12px 4px;
+        font-size: 16px !important;
+    }
+    
+    .compute-btn {
+        padding: 13px; /* 44px touch height target */
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    .calc-result {
+        font-size: 13px;
+        padding-top: 10px;
+    }
+    
+    .table-scroll {
+        -webkit-overflow-scrolling: touch;
+    }
 }

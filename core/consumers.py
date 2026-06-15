@@ -158,6 +158,10 @@ class ClientConsumer(AsyncWebsocketConsumer):
             'type': 'client.update_leaderboard',
             'leaderboard': leaderboard,
         })
+        await self.channel_layer.group_send('admin_updates', {
+            'type': 'admin.update_leaderboard',
+            'leaderboard': leaderboard,
+        })
 
     # ── Database Sync Helpers ─────────────────────────────────────
 
@@ -217,8 +221,10 @@ class AdminConsumer(AsyncWebsocketConsumer):
 
         await self.channel_layer.group_add('admin_updates', self.channel_name)
         await self.accept()
+        leaderboard = await self._get_all_leaderboard_devices_sync()
         await self.send(text_data=json.dumps({
             'devices': list(connected_clients.values()),
+            'leaderboard': leaderboard,
         }))
 
     async def disconnect(self, close_code):
@@ -262,6 +268,10 @@ class AdminConsumer(AsyncWebsocketConsumer):
             'type': 'admin.update_devices',
             'devices': list(connected_clients.values()),
         })
+        await self.channel_layer.group_send('admin_updates', {
+            'type': 'admin.update_leaderboard',
+            'leaderboard': [],
+        })
 
         # Broadcast update to clients
         await self.channel_layer.group_send('clients_updates', {
@@ -273,11 +283,24 @@ class AdminConsumer(AsyncWebsocketConsumer):
     def _db_clear_leaderboard(self):
         DeviceStats.objects.all().delete()
 
+    @database_sync_to_async
+    def _get_all_leaderboard_devices_sync(self):
+        return list(
+            DeviceStats.objects.values(
+                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
+            ).order_by('-credits')
+        )
+
     # ── Channel layer event handlers ──────────────────────────────
 
     async def admin_update_devices(self, event):
         await self.send(text_data=json.dumps({
             'devices': event['devices'],
+        }))
+
+    async def admin_update_leaderboard(self, event):
+        await self.send(text_data=json.dumps({
+            'leaderboard': event['leaderboard'],
         }))
 
     async def task_result_event(self, event):
