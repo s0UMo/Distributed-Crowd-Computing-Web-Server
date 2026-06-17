@@ -1,5 +1,3 @@
-# Technical Project Report
-
 ## Distributed Crowd Computing System
 
 ### 1. Introduction
