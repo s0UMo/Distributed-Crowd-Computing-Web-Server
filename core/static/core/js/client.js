@@ -1,18 +1,22 @@
 let socket = null;
 
 // ── Element references ───────────────────────────────────
-const topControlBar    = document.getElementById('top-control-bar');
-const mergedInfoCard   = document.getElementById('merged-info-card');
-const macDisplay       = document.getElementById('device-mac');
-const statusText       = document.getElementById('status-text');
-const toggleCheckbox   = document.getElementById('toggle-contrib-checkbox');
-const startBtn         = document.getElementById('start-btn');
-const agreementSection = document.getElementById('agreement-section');
+const topControlBar      = document.getElementById('top-control-bar');
+const mergedInfoCard     = document.getElementById('merged-info-card');
+const macDisplay         = document.getElementById('device-mac');
+const statusText         = document.getElementById('status-text');
+const toggleCheckbox     = document.getElementById('toggle-contrib-checkbox');
+const startBtn           = document.getElementById('start-btn');
+const agreementSection   = document.getElementById('agreement-section');
 const leaderboardSection = document.getElementById('leaderboard-section');
-const taskLogSection   = document.getElementById('task-log-section');
-const tabContainer     = document.getElementById('tab-container');
+const taskLogSection     = document.getElementById('task-log-section');
+const tabContainer       = document.getElementById('tab-container');
 const tabLeaderboardBtn  = document.getElementById('tab-leaderboard-btn');
 const tabComputationsBtn = document.getElementById('tab-computations-btn');
+
+// ── Visibility helpers ───────────────────────────────────
+function show(el) { el.classList.remove('hidden'); }
+function hide(el) { el.classList.add('hidden'); }
 
 // ── Leaderboard renderer ─────────────────────────────────
 function updateLeaderboardTable(leaderboard) {
@@ -34,7 +38,6 @@ function updateLeaderboardTable(leaderboard) {
         const offline = row.status === 'Disconnected' ? ' (Offline)' : '';
         const creditClass = row.last_credit > 0 ? 'credit-positive' : '';
         const creditText = row.last_credit > 0 ? '+' + row.last_credit : '0';
-
         const isSelf = (row.mac === deviceMac);
         const deviceDisplay = isSelf ? `${row.mac} (You)` : `${row.mac} (${row.ip})`;
 
@@ -49,10 +52,6 @@ function updateLeaderboardTable(leaderboard) {
         tbody.appendChild(tr);
     });
 }
-
-// ── Visibility helpers ───────────────────────────────────
-function show(el) { el.classList.remove('hidden'); }
-function hide(el) { el.classList.add('hidden'); }
 
 // ── Tab switching ────────────────────────────────────────
 function switchTab(tab) {
@@ -93,7 +92,7 @@ function getOrCreateMacAddress() {
     let mac = localStorage.getItem('device_mac');
     if (!mac) {
         const hex = '0123456789ABCDEF';
-        let parts = [];
+        const parts = [];
         for (let i = 0; i < 6; i++) {
             parts.push(hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
         }
@@ -122,13 +121,13 @@ function startContributing() {
 
     socket = new WebSocket(wsUrl);
 
-    socket.onopen = function() {
+    socket.onopen = () => {
         localStorage.setItem('agreement_accepted', 'true');
         setUIState('connected');
         socket.send(JSON.stringify({ type: 'register', mac: deviceMac }));
     };
 
-    socket.onmessage = function(e) {
+    socket.onmessage = (e) => {
         try {
             const data = JSON.parse(e.data);
             if (data.type === 'leaderboard') {
@@ -141,17 +140,15 @@ function startContributing() {
         }
     };
 
-    socket.onclose = function() {
-        const accepted = localStorage.getItem('agreement_accepted') === 'true';
-        setUIState(accepted ? 'accepted' : 'agreement');
+    socket.onclose = () => {
+        setUIState(hasAccepted ? 'accepted' : 'agreement');
         startBtn.disabled = false;
         socket = null;
     };
 
-    socket.onerror = function(err) {
+    socket.onerror = (err) => {
         console.error('WebSocket error:', err);
-        const accepted = localStorage.getItem('agreement_accepted') === 'true';
-        setUIState(accepted ? 'accepted' : 'agreement');
+        setUIState(hasAccepted ? 'accepted' : 'agreement');
         startBtn.disabled = false;
     };
 }
@@ -159,22 +156,86 @@ function startContributing() {
 // ── Task computation ─────────────────────────────────────
 function handleTask(data) {
     const t0 = performance.now();
-    const valA = parseFloat(data.valA);
-    const valB = parseFloat(data.valB);
-    const op = data.operator;
     let result = null;
     let error = null;
+    let taskDesc = '';
 
-    if (isNaN(valA) || isNaN(valB)) {
-        error = 'Invalid operands';
-    } else if (op === '+') { result = valA + valB; }
-    else if (op === '-')   { result = valA - valB; }
-    else if (op === '*')   { result = valA * valB; }
-    else if (op === '/') {
-        if (valB === 0) { error = 'Division by zero'; }
-        else { result = valA / valB; }
+    if (data.task_type === 'array_stat') {
+        const arr = data.array;
+        const statType = data.stat_type;
+        const displayName = statType === 'second_max' ? 'Second Maximum' 
+                          : statType === 'second_min' ? 'Second Minimum' 
+                          : statType.charAt(0).toUpperCase() + statType.slice(1);
+        taskDesc = `Array ${displayName}: [${data.array_preview}]`;
+
+        if (!Array.isArray(arr) || arr.length === 0) {
+            error = 'Empty or invalid array';
+        } else {
+            try {
+                if (statType === 'min') {
+                    let min = arr[0];
+                    for (let i = 1; i < arr.length; i++) {
+                        if (arr[i] < min) min = arr[i];
+                    }
+                    result = min;
+                } else if (statType === 'max') {
+                    let max = arr[0];
+                    for (let i = 1; i < arr.length; i++) {
+                        if (arr[i] > max) max = arr[i];
+                    }
+                    result = max;
+                } else if (statType === 'second_max') {
+                    let firstMax = -Infinity;
+                    let secondMax = -Infinity;
+                    for (let num of arr) {
+                        if (num > firstMax) {
+                            secondMax = firstMax;
+                            firstMax = num;
+                        } else if (num > secondMax && num !== firstMax) {
+                            secondMax = num;
+                        }
+                    }
+                    result = secondMax === -Infinity ? null : secondMax;
+                    if (result === null) error = 'No second maximum exists';
+                } else if (statType === 'second_min') {
+                    let firstMin = Infinity;
+                    let secondMin = Infinity;
+                    for (let num of arr) {
+                        if (num < firstMin) {
+                            secondMin = firstMin;
+                            firstMin = num;
+                        } else if (num < secondMin && num !== firstMin) {
+                            secondMin = num;
+                        }
+                    }
+                    result = secondMin === Infinity ? null : secondMin;
+                    if (result === null) error = 'No second minimum exists';
+                } else if (statType === 'count') {
+                    result = arr.length;
+                } else {
+                    error = 'Unsupported stat type: ' + statType;
+                }
+            } catch (e) {
+                error = e.message;
+            }
+        }
     } else {
-        error = 'Unsupported operator: ' + op;
+        const valA = parseFloat(data.valA);
+        const valB = parseFloat(data.valB);
+        const op = data.operator;
+        taskDesc = `${valA} ${op} ${valB}`;
+
+        if (isNaN(valA) || isNaN(valB)) {
+            error = 'Invalid operands';
+        } else if (op === '+') { result = valA + valB; }
+        else if (op === '-')   { result = valA - valB; }
+        else if (op === '*')   { result = valA * valB; }
+        else if (op === '/') {
+            if (valB === 0) { error = 'Division by zero'; }
+            else { result = valA / valB; }
+        } else {
+            error = 'Unsupported operator: ' + op;
+        }
     }
 
     const duration = Math.round(performance.now() - t0);
@@ -189,18 +250,25 @@ function handleTask(data) {
         li.className = 'task-log-item';
         const time = new Date().toLocaleTimeString();
         li.innerHTML = error
-            ? `[${time}] <span class="text-error">Failed:</span> ${valA} ${op} ${valB} &rarr; <span class="text-error-detail">${error}</span>`
-            : `[${time}] <span class="text-success">Success:</span> ${valA} ${op} ${valB} = <span class="cell-bold">${result}</span>`;
+            ? `[${time}] <span class="text-error">Failed:</span> ${taskDesc} &rarr; <span class="text-error-detail">${error}</span>`
+            : `[${time}] <span class="text-success">Success:</span> ${taskDesc} = <span class="cell-bold">${result}</span>`;
         logList.insertBefore(li, logList.firstChild);
     }
 
     // Send result back
-    socket.send(JSON.stringify({
+    const responsePayload = {
         type: 'task_result',
         admin_channel: data.admin_channel,
-        valA, valB, operator: op,
-        result, error, duration,
-    }));
+        result,
+        error,
+        duration,
+    };
+    for (let k in data) {
+        if (!['type', 'admin_channel', 'valA', 'valB', 'operator', 'array'].includes(k)) {
+            responsePayload[k] = data[k];
+        }
+    }
+    socket.send(JSON.stringify(responsePayload));
 }
 
 function stopContributing() {
@@ -209,11 +277,9 @@ function stopContributing() {
 
 // ── Event listeners ──────────────────────────────────────
 startBtn.addEventListener('click', startContributing);
-
 toggleCheckbox.addEventListener('change', function() {
     this.checked ? startContributing() : stopContributing();
 });
-
-window.addEventListener('beforeunload', function() {
+window.addEventListener('beforeunload', () => {
     if (socket) socket.close();
 });

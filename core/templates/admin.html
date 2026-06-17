@@ -27,7 +27,7 @@
     <!-- Bento Grid -->
     <div class="bento">
 
-        <!-- Device Registry (left column) -->
+        <!-- Device Registry -->
         <div class="card card-registry">
             <h2 class="card-title">Device Registry</h2>
             <div class="table-scroll">
@@ -54,40 +54,117 @@
             </div>
         </div>
 
-        <!-- Distributed Calculator (right column top) -->
+        <!-- Distributed Calculator (collapsible) -->
         <div class="card card-calc">
-            <h2 class="card-title">Distributed Calculator</h2>
-
-            <div class="calc-field">
-                <label class="calc-label">Target Device</label>
-                <select id="device-select" class="calc-select">
-                    <option value="">-- Select Device --</option>
-                </select>
+            <div class="card-header-toggle" id="calc-header-toggle">
+                <h2 class="card-title-no-border">Distributed Calculator</h2>
+                <svg id="calc-toggle-icon" class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
             </div>
 
-            <div class="calc-field">
-                <label class="calc-label">Calculation</label>
-                <div class="calc-inputs">
-                    <input type="number" id="calc-val-a" placeholder="A" class="calc-input" step="any">
-                    <select id="calc-op" class="calc-op-select">
-                        <option value="+">+</option>
-                        <option value="-">-</option>
-                        <option value="*">*</option>
-                        <option value="/">/</option>
+            <div id="calc-content">
+                <div class="calc-field">
+                    <label class="calc-label">Target Device</label>
+                    <select id="device-select" class="calc-select">
+                        <option value="">-- Select Device --</option>
                     </select>
-                    <input type="number" id="calc-val-b" placeholder="B" class="calc-input" step="any">
                 </div>
-            </div>
 
-            <button id="compute-btn" class="compute-btn">Compute</button>
+                <div class="calc-field">
+                    <label class="calc-label">Calculation</label>
+                    <div class="calc-inputs">
+                        <input type="number" id="calc-val-a" placeholder="A" class="calc-input" step="any">
+                        <select id="calc-op" class="calc-op-select">
+                            <option value="+">+</option>
+                            <option value="-">-</option>
+                            <option value="*">*</option>
+                            <option value="/">/</option>
+                        </select>
+                        <input type="number" id="calc-val-b" placeholder="B" class="calc-input" step="any">
+                    </div>
+                </div>
 
-            <div class="calc-result">
-                <span class="calc-result-label">Result:</span>
-                <span id="calc-status" class="calc-status">Idle</span>
+                <button id="compute-btn" class="compute-btn">Compute</button>
+
+                <div class="calc-result">
+                    <span class="calc-result-label">Result:</span>
+                    <span id="calc-status" class="calc-status">Idle</span>
+                </div>
             </div>
         </div>
 
-        <!-- Leaderboard (right column bottom) -->
+        <!-- Distributed Array Stats (collapsible) -->
+        <div class="card card-placeholder collapsed">
+            <div class="card-header-toggle">
+                <h2 class="card-title-no-border">Distributed Array Stats</h2>
+                <svg class="toggle-chevron collapsed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+
+            <div class="hidden">
+                <div class="calc-field">
+                    <label class="calc-label">Array (space-separated numbers)</label>
+                    <input type="text" id="array-input" placeholder="e.g. 10 20 50 30 5" class="calc-input">
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label">Device for Minimum</label>
+                    <select id="array-min-device" class="calc-select role-select">
+                        <option value="">-- Select Device --</option>
+                    </select>
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label">Device for Maximum</label>
+                    <select id="array-max-device" class="calc-select role-select">
+                        <option value="">-- Select Device --</option>
+                    </select>
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label">Device for Second Maximum</label>
+                    <select id="array-2max-device" class="calc-select role-select">
+                        <option value="">-- Select Device --</option>
+                    </select>
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label">Device for Second Minimum</label>
+                    <select id="array-2min-device" class="calc-select role-select">
+                        <option value="">-- Select Device --</option>
+                    </select>
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label">Device for Element Count</label>
+                    <select id="array-count-device" class="calc-select role-select">
+                        <option value="">-- Select Device --</option>
+                    </select>
+                </div>
+
+                <div id="array-warning" class="calc-status status-error" style="margin-bottom: 10px;">
+                    Requires at least 5 active devices.
+                </div>
+
+                <button id="array-compute-btn" class="compute-btn" disabled>Compute Stats</button>
+
+                <div class="calc-result">
+                    <div style="font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; margin-bottom: 6px;">Results:</div>
+                    <div id="array-results-container" style="font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.5; color: #444;">
+                        <div>Minimum = <span id="res-min" class="cell-bold">-</span></div>
+                        <div>Maximum = <span id="res-max" class="cell-bold">-</span></div>
+                        <div>Second Maximum = <span id="res-2max" class="cell-bold">-</span></div>
+                        <div>Second Minimum = <span id="res-2min" class="cell-bold">-</span></div>
+                        <div>Element Count = <span id="res-count" class="cell-bold">-</span></div>
+                    </div>
+                    <div id="array-status" class="calc-status status-idle" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px;">Idle</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
         <div class="card card-admin-leaderboard">
             <div class="card-header-flex">
                 <h2 class="card-title-no-border">Leaderboard</h2>

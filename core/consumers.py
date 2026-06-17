@@ -4,18 +4,17 @@ from channels.db import database_sync_to_async
 from .models import DeviceStats
 
 # In-memory registries (reset on server restart).
-# connected_clients: channel_name -> device info dict
-connected_clients = {}
+connected_clients = {}  # channel_name -> device info dict
 _db_status_reset_done = False
 
 CREDIT_SUCCESS = 10
 CREDIT_ERROR = 2
 
+
 @database_sync_to_async
 def reset_all_device_statuses():
+    """Mark all devices as disconnected on server startup."""
     DeviceStats.objects.update(status='Disconnected')
-
-
 
 
 class ClientConsumer(AsyncWebsocketConsumer):
@@ -62,7 +61,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
         except Exception as e:
             print(f'ClientConsumer error: {e}')
 
-    # ── Registration ──────────────────────────────────────────────
+    # ── Registration ──────────────────────────────────────────
 
     async def _handle_register(self, data):
         mac = data.get('mac', 'Unknown')
@@ -71,8 +70,6 @@ class ClientConsumer(AsyncWebsocketConsumer):
             return
 
         client['mac'] = mac
-
-        # Create or restore record in database
         device = await self._get_or_create_device(mac, client['ip'])
 
         # Sync restored stats into the active connection
@@ -83,7 +80,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
 
         await self._broadcast_all()
 
-    # ── Task result ───────────────────────────────────────────────
+    # ── Task result ───────────────────────────────────────────
 
     async def _handle_task_result(self, data):
         admin_channel = data.get('admin_channel')
@@ -95,42 +92,47 @@ class ClientConsumer(AsyncWebsocketConsumer):
         mac = client.get('mac')
 
         if mac and mac != 'Pending...':
-            task_str = f"{data.get('valA', '')} {data.get('operator', '')} {data.get('valB', '')}"
+            if data.get('task_type') == 'array_stat':
+                task_str = f"Array {data.get('stat_type', '').replace('_', ' ').capitalize()}"
+            else:
+                task_str = f"{data.get('valA', '')} {data.get('operator', '')} {data.get('valB', '')}"
             credit = CREDIT_SUCCESS if not error else CREDIT_ERROR
             duration_str = f'{duration}ms'
 
-            # Update history in database
             device = await self._update_device_task_result(mac, task_str, duration_str, credit)
             if device:
-                # Sync to active connection
                 client['credits'] = device.credits
                 client['last_task'] = task_str
                 client['last_duration'] = duration_str
                 client['last_credit'] = credit
 
-        # Forward result to admin
         if admin_channel:
-            await self.channel_layer.send(admin_channel, {
+            event_data = {
                 'type': 'task_result_event',
                 'client_mac': mac or 'Unknown',
                 'client_ip': client.get('ip', 'Unknown'),
                 'result': result,
                 'error': error,
-            })
+            }
+            for k, v in data.items():
+                if k not in ['type', 'admin_channel', 'result', 'error']:
+                    event_data[k] = v
+            await self.channel_layer.send(admin_channel, event_data)
 
         await self._broadcast_all()
 
-    # ── Channel layer event handlers ──────────────────────────────
+    # ── Channel layer event handlers ──────────────────────────
 
     async def compute_task(self, event):
         """Forward a calculation task from admin to the client browser."""
-        await self.send(text_data=json.dumps({
+        payload = {
             'type': 'task',
             'admin_channel': event['admin_channel'],
-            'valA': event['valA'],
-            'valB': event['valB'],
-            'operator': event['operator'],
-        }))
+        }
+        for k, v in event.items():
+            if k not in ['type', 'admin_channel']:
+                payload[k] = v
+        await self.send(text_data=json.dumps(payload))
 
     async def client_update_leaderboard(self, event):
         """Push updated leaderboard data to the client browser."""
@@ -139,10 +141,10 @@ class ClientConsumer(AsyncWebsocketConsumer):
             'leaderboard': event['leaderboard'],
         }))
 
-    # ── Broadcast helpers ─────────────────────────────────────────
+    # ── Broadcast helpers ─────────────────────────────────────
 
     async def _broadcast_all(self):
-        """Convenience: update both admin device list and client leaderboard."""
+        """Update both admin device list and client leaderboard."""
         await self._broadcast_devices()
         await self._broadcast_leaderboard()
 
@@ -163,7 +165,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
             'leaderboard': leaderboard,
         })
 
-    # ── Database Sync Helpers ─────────────────────────────────────
+    # ── Database helpers ──────────────────────────────────────
 
     @database_sync_to_async
     def _get_or_create_device(self, mac, ip):
@@ -221,7 +223,8 @@ class AdminConsumer(AsyncWebsocketConsumer):
 
         await self.channel_layer.group_add('admin_updates', self.channel_name)
         await self.accept()
-        leaderboard = await self._get_all_leaderboard_devices_sync()
+
+        leaderboard = await self._get_all_leaderboard()
         await self.send(text_data=json.dumps({
             'devices': list(connected_clients.values()),
             'leaderboard': leaderboard,
@@ -233,26 +236,38 @@ class AdminConsumer(AsyncWebsocketConsumer):
     async def receive(self, text_data):
         try:
             data = json.loads(text_data)
-            if data.get('type') == 'calculate':
-                target = data.get('target_channel')
-                if target in connected_clients:
-                    await self.channel_layer.send(target, {
-                        'type': 'compute_task',
-                        'admin_channel': self.channel_name,
-                        'valA': data.get('valA'),
-                        'valB': data.get('valB'),
-                        'operator': data.get('operator'),
-                    })
-                else:
-                    await self.send(text_data=json.dumps({
-                        'type': 'calculation_result',
-                        'error': 'Selected device is no longer connected.',
-                        'result': None,
-                    }))
-            elif data.get('type') == 'clear_leaderboard':
+            msg_type = data.get('type')
+
+            if msg_type == 'calculate':
+                await self._handle_calculate(data)
+            elif msg_type == 'clear_leaderboard':
                 await self._clear_all_leaderboard_data()
         except Exception as e:
             print(f'AdminConsumer error: {e}')
+
+    # ── Calculate dispatch ────────────────────────────────────
+
+    async def _handle_calculate(self, data):
+        target = data.get('target_channel')
+        if target in connected_clients:
+            event_data = {
+                'type': 'compute_task',
+                'admin_channel': self.channel_name,
+            }
+            for k, v in data.items():
+                if k not in ['type', 'target_channel']:
+                    event_data[k] = v
+            await self.channel_layer.send(target, event_data)
+        else:
+            await self.send(text_data=json.dumps({
+                'type': 'calculation_result',
+                'error': 'Selected device is no longer connected.',
+                'result': None,
+                'task_type': data.get('task_type'),
+                'stat_type': data.get('stat_type'),
+            }))
+
+    # ── Clear leaderboard ─────────────────────────────────────
 
     async def _clear_all_leaderboard_data(self):
         await self._db_clear_leaderboard()
@@ -263,7 +278,6 @@ class AdminConsumer(AsyncWebsocketConsumer):
             client['last_duration'] = '-'
             client['last_credit'] = 0
 
-        # Broadcast update to admins
         await self.channel_layer.group_send('admin_updates', {
             'type': 'admin.update_devices',
             'devices': list(connected_clients.values()),
@@ -272,26 +286,12 @@ class AdminConsumer(AsyncWebsocketConsumer):
             'type': 'admin.update_leaderboard',
             'leaderboard': [],
         })
-
-        # Broadcast update to clients
         await self.channel_layer.group_send('clients_updates', {
             'type': 'client.update_leaderboard',
             'leaderboard': [],
         })
 
-    @database_sync_to_async
-    def _db_clear_leaderboard(self):
-        DeviceStats.objects.all().delete()
-
-    @database_sync_to_async
-    def _get_all_leaderboard_devices_sync(self):
-        return list(
-            DeviceStats.objects.values(
-                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
-            ).order_by('-credits')
-        )
-
-    # ── Channel layer event handlers ──────────────────────────────
+    # ── Channel layer event handlers ──────────────────────────
 
     async def admin_update_devices(self, event):
         await self.send(text_data=json.dumps({
@@ -304,10 +304,28 @@ class AdminConsumer(AsyncWebsocketConsumer):
         }))
 
     async def task_result_event(self, event):
-        await self.send(text_data=json.dumps({
+        payload = {
             'type': 'calculation_result',
             'client_mac': event.get('client_mac', 'Unknown'),
             'client_ip': event.get('client_ip', 'Unknown'),
             'result': event.get('result'),
             'error': event.get('error'),
-        }))
+        }
+        for k, v in event.items():
+            if k not in ['type', 'client_mac', 'client_ip', 'result', 'error']:
+                payload[k] = v
+        await self.send(text_data=json.dumps(payload))
+
+    # ── Database helpers ──────────────────────────────────────
+
+    @database_sync_to_async
+    def _db_clear_leaderboard(self):
+        DeviceStats.objects.all().delete()
+
+    @database_sync_to_async
+    def _get_all_leaderboard(self):
+        return list(
+            DeviceStats.objects.values(
+                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
+            ).order_by('-credits')
+        )
