@@ -1,129 +1,184 @@
-# Distributed Crowd Computing Web Server
+# Technical Project Report
 
-A real-time distributed computing coordination platform built with Django + Django Channels. Client devices contribute computational power via WebSockets, and administrators can dispatch calculations to specific devices and monitor contributions through a live dashboard.
+## Distributed Crowd Computing System
 
-Both the client and admin dashboards feature a modern, responsive **Bento Box UI** built with minimal vanilla CSS.
+### 1. Introduction
 
----
-
-## Features
-
-### Client Dashboard (`/`)
-- **User Agreement** — First-time visitors must read and accept the terms of agreement before contributing.
-- **Top Control Bar** — A bento subgrid displaying the device's generated MAC address, live connection status, and a premium iOS-style switch toggle to start/stop contributing.
-- **Segmented Tab Control** — A sleek tab switcher to switch between the Leaderboard and Recent Contributions view.
-- **Dynamic Leaderboard** — Real-time contributors ranked by total credits, featuring medal icons for the top three, online/offline styling, and last computation stats.
-- **Computation Log** — Console-styled logs tracking task evaluations (operands, operators, results, and time taken in milliseconds) run locally on the device's browser.
-
-### Admin Dashboard (`/admin-dashboard/`)
-- **System Overview Cards** — Connected devices count and dashboard connection status.
-- **Administrative Controls** — A "Clear Leaderboard" action button that clears device registry database stats and resets credits across the cluster in real time.
-- **Device Registry** — Dynamic table listing all active client devices with their MAC, IP, and credit values.
-- **Distributed Calculator** — Target select dropdown to pick any active device, input expressions (A + B, A / B, etc.), and dispatch tasks to be computed in that target's browser.
-
-### Persistent Leaderboard Storage
-- **PostgreSQL Database** — Powered by Neon PostgreSQL for persistent state storage. Client details, accumulated credits, status, and last tasks remain persistent across server restarts.
-- **Auto-Fallbacks** — Gracefully falls back to a local SQLite database if no remote PostgreSQL is configured.
-
-### Credit System
-- Successful calculations earn **10 credits**.
-- Failed calculations (e.g. division by zero or invalid input) still earn **2 credits** for the attempt.
+The Distributed Crowd Computing System is a web-based platform that allows multiple client devices to contribute their computational resources to perform distributed tasks. The system follows a client-server architecture where a central server manages tasks and distributes them among connected client devices. Users can participate in computational activities through a web browser and earn credits based on successful task completion.
 
 ---
 
-## Technology Stack
+## 2. System Requirements
 
-| Component            | Technology                                           |
-|----------------------|-----------------------------------------------------|
-| Backend Framework    | Django 6.0+                                         |
-| ASGI Server          | Daphne 4.2+                                         |
-| WebSockets           | Django Channels 4.3+                                 |
-| Database Driver      | `psycopg2-binary` (PostgreSQL)                      |
-| Config Management    | `dj-database-url` & `python-dotenv`                 |
-| Frontend UI          | HTML5 + Vanilla CSS Grid/Flexbox (No frameworks)    |
+Before running the project, ensure that the following requirements are met:
 
----
+* Python 3.10 or above must be installed on the system.
+* A stable local network connection.
+* Google Chrome or any Chromium-based web browser.
+* Required project dependencies installed through Python.
 
-## Project Structure
+### Checking Python Installation
 
-```text
-Distributed Crowd Computing Web Server/
-├── crowd_computing/              # Django project configuration
-│   ├── asgi.py                   # ASGI routing (HTTP + WebSocket)
-│   ├── settings.py               # Django settings (loads environment variables)
-│   ├── urls.py                   # Project-level URL routing
-│   └── wsgi.py                   # WSGI fallback
-├── core/                         # Main application
-│   ├── migrations/               # Database migration files
-│   ├── templates/
-│   │   ├── admin.html            # Bento admin dashboard
-│   │   └── client.html           # Bento client page
-│   ├── static/core/
-│   │   ├── css/
-│   │   │   ├── admin.css         # Admin dashboard Bento styles
-│   │   │   └── client.css        # Client dashboard Bento styles
-│   │   └── js/
-│   │       ├── admin.js          # Admin WebSocket & calculator scripts
-│   │       └── client.js         # Client WebSocket & computation engine
-│   ├── consumers.py              # WebSocket consumers (ClientConsumer, AdminConsumer)
-│   ├── models.py                 # DeviceStats database model
-│   ├── routing.py                # WebSocket routing
-│   ├── urls.py                   # HTTP URL routing
-│   └── views.py                  # HTTP views
-├── .env                          # Local environment settings (tracked)
-├── db.sqlite3                    # Fallback database
-├── manage.py
-├── requirements.txt              # Project dependencies
-└── README.md
+Open Command Prompt (CMD) and run:
+
+```bash
+python --version
 ```
 
+The displayed version should be **Python 3.10 or higher**.
+
 ---
 
-## Installation & Setup
+## 3. Server Setup and Deployment
 
-### Prerequisites
-- Python 3.10+
-- A hosted PostgreSQL database instance (optional, falls back to SQLite)
+### Step 1: Open Project Directory
 
-### 1. Clone & Install Dependencies
+Navigate to the project repository and open Command Prompt in the project folder.
+
+### Step 2: Install Dependencies
+
+Run the following command:
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
-The `.env` file is already pre-configured and tracked in the repository. If you need to point to a different database instance, edit the `DATABASE_URL` line inside `.env`:
-```env
-DATABASE_URL=postgresql://neondb_owner:password@your-pooler-url.neon.tech/neondb?sslmode=require
+This command installs all required project dependencies.
+
+### Step 3: Start the Server
+
+Run the server using:
+
+```bash
+python manage.py runserver 0.0.0.0:8000
 ```
 
-### 3. Run Database Migrations
-Apply migrations to build the dynamic device statistics table:
+The server will start and become accessible over the local network.
+
+### Step 4: Find Server IP Address
+
+To allow clients to connect, identify the server's IPv4 address.
+
+Run:
+
 ```bash
-python manage.py migrate
+ipconfig
 ```
 
-### 4. Verify Setup
-Run Django check to verify configurations:
-```bash
-python manage.py check
+Locate the **IPv4 Address** of the system.
+
+Example:
+
+```text
+192.168.1.21
 ```
 
 ---
 
-## Running the Application
+## 4. Client Connection Process
 
-### Local Development
-```bash
-python manage.py runserver
-```
-- Client Page: http://127.0.0.1:8000/
-- Admin Page: http://127.0.0.1:8000/admin-dashboard/
+To connect a client device to the server:
 
-### Network / LAN Testing (External Devices)
-Run the server binding to `0.0.0.0`:
-```bash
-python manage.py runserver 0.0.0.0:8000
+1. Open Google Chrome or any Chromium-based browser.
+2. Enter the server IPv4 address along with the port number.
+
+Example:
+
+```text
+http://192.168.1.21:8000
 ```
-Retrieve your local machine's IP (e.g. `ipconfig` on Windows or `ifconfig` on macOS/Linux), then visit on any phone/tablet/laptop connected to the same network:
-- Client Page: `http://<your-machine-ip>:8000/`
-- Admin Page: `http://<your-machine-ip>:8000/admin-dashboard/`
+
+3. Access the web application.
+4. Read and accept the Terms and Conditions (T&C).
+5. After acceptance, the client becomes a participant in the distributed computing network.
+
+---
+
+## 5. User Contribution and Credit System
+
+After joining the platform, users can contribute their device resources to perform computational tasks.
+
+### Leaderboard System
+
+The application maintains a leaderboard displaying registered users based on their contribution credits.
+
+The ranking is associated with the device's hardware MAC address.
+
+### Credit Allocation
+
+| Task Status               | Credits Awarded |
+| ------------------------- | --------------- |
+| Successful Task Execution | 10 Credits      |
+| Failed Task Attempt       | 2 Credits       |
+
+This credit-based system encourages active participation and rewards successful computation.
+
+---
+
+# 6. Administration Dashboard
+
+The system provides an administrative dashboard for monitoring connected users and managing distributed tasks.
+
+### Accessing the Dashboard
+
+Open a browser on the server machine and navigate to:
+
+```text
+http://localhost:8000/admin-dashboard
+```
+
+The dashboard displays:
+
+* Number of connected users
+* Active client devices
+* Running tasks
+* System statistics
+
+The administrator can assign and monitor tasks through this interface.
+
+---
+
+# 7. Types of Distributed Tasks
+
+The system currently supports two types of computational tasks.
+
+## A. Distributed Calculator
+
+The administrator can assign basic arithmetic operations to connected client devices.
+
+Supported operations include:
+
+* Addition
+* Subtraction
+* Multiplication
+* Division
+
+The computation is distributed among available client devices, reducing processing load on the server.
+
+---
+
+## B. Array Statistics Distributor
+
+This is a multi-device distributed task that requires at least **five unique client devices**.
+
+### Working Procedure
+
+1. The administrator inputs an array of numbers.
+2. The system divides the task among connected devices.
+3. Different devices calculate different statistical parameters.
+
+Examples include:
+
+* Minimum element in the array
+* Maximum element in the array
+* Second maximum element
+* Second minimum element
+* Total number of array elements
+
+The results are collected and combined by the server to generate the final output.
+
+---
+
+# 8. Conclusion
+
+The Distributed Crowd Computing System demonstrates the practical implementation of distributed computing using a client-server model. By utilizing the computational resources of multiple connected devices, the system efficiently executes tasks while promoting collaborative participation through a credit-based reward mechanism. The administrative dashboard further enhances system management by enabling task distribution and real-time monitoring of connected clients.
