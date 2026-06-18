@@ -1,5 +1,6 @@
 let socket = null;
 let pendingCalc = null;
+let lastDevices = [];
 
 // ── Element references ───────────────────────────────────
 const deviceCountSpan       = document.getElementById('device-count');
@@ -33,12 +34,18 @@ const res2max          = document.getElementById('res-2max');
 const res2min          = document.getElementById('res-2min');
 const resCount         = document.getElementById('res-count');
 
-const roleSelects = [
-    arrayMinDevice,
-    arrayMaxDevice,
-    array2maxDevice,
-    array2minDevice,
-    arrayCountDevice
+const arrayMinEnable   = document.getElementById('array-min-enable');
+const arrayMaxEnable   = document.getElementById('array-max-enable');
+const array2maxEnable  = document.getElementById('array-2max-enable');
+const array2minEnable  = document.getElementById('array-2min-enable');
+const arrayCountEnable = document.getElementById('array-count-enable');
+
+const roleConfig = [
+    { select: arrayMinDevice, checkbox: arrayMinEnable, role: 'min', span: resMin },
+    { select: arrayMaxDevice, checkbox: arrayMaxEnable, role: 'max', span: resMax },
+    { select: array2maxDevice, checkbox: array2maxEnable, role: 'second_max', span: res2max },
+    { select: array2minDevice, checkbox: array2minEnable, role: 'second_min', span: res2min },
+    { select: arrayCountDevice, checkbox: arrayCountEnable, role: 'count', span: resCount }
 ];
 
 // ── Collapsible Cards Generic Handler ─────────────────────
@@ -116,7 +123,10 @@ function updateDeviceTable(devices) {
 
     devices.forEach(d => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="cell-mono">${d.mac} (${d.ip}) [Credits: ${d.credits || 0}]</td>`;
+        const displayName = d.nickname && d.nickname !== d.mac ? d.nickname : d.mac;
+        const tooltip = `MAC: ${d.mac}`;
+        const deviceHtml = `<span title="${tooltip}" onclick="alert('Device: ${displayName}\\nMAC: ${d.mac}')" style="cursor: help; border-bottom: 1px dotted #ccc;">${displayName}</span>`;
+        tr.innerHTML = `<td class="cell-mono">${deviceHtml} (${d.ip}) [Credits: ${d.credits || 0}]</td>`;
         tbody.appendChild(tr);
     });
 }
@@ -137,17 +147,70 @@ function updateAdminLeaderboard(devices) {
     sorted.forEach((d, i) => {
         const tr = document.createElement('tr');
         const rank = i < 3 ? medals[i] : `${i + 1}`;
+        const displayName = d.nickname && d.nickname !== d.mac ? d.nickname : d.mac;
+        const tooltip = `MAC: ${d.mac}`;
+        const deviceHtml = `<span title="${tooltip}" onclick="alert('Device: ${displayName}\\nMAC: ${d.mac}')" style="cursor: help; border-bottom: 1px dotted #ccc;">${displayName}</span>`;
         tr.innerHTML = `
             <td class="cell-center cell-bold">${rank}</td>
-            <td class="cell-mono">${d.mac}</td>
+            <td class="cell-mono">${deviceHtml}</td>
             <td class="cell-right cell-mono cell-bold">${d.credits || 0}</td>
         `;
         adminLeaderboardTbody.appendChild(tr);
     });
 }
 
+// ── Array requirements validation ────────────────────────
+function validateArrayRequirements() {
+    if (!arrayMinDevice) return;
+
+    const activeDevices = lastDevices.filter(d => d.mac !== 'Pending...' && d.channel_name);
+    
+    // Count active checked tasks
+    const checkedRoles = roleConfig.filter(cfg => cfg.checkbox.checked);
+    const requiredCount = checkedRoles.length;
+
+    // Update disabled state for select dropdowns and adjust row opacity
+    roleConfig.forEach(cfg => {
+        const isChecked = cfg.checkbox.checked;
+        const isDisabled = !isChecked || activeDevices.length === 0;
+        cfg.select.disabled = isDisabled;
+        
+        const wrapper = cfg.select.closest('.calc-field-row');
+        if (wrapper) {
+            wrapper.style.opacity = isChecked ? '1' : '0.5';
+        }
+    });
+
+    if (requiredCount === 0) {
+        arrayWarning.innerText = 'Error: Please check at least one task to compute.';
+        arrayWarning.classList.remove('hidden');
+        arrayComputeBtn.disabled = true;
+        return;
+    }
+
+    const meetsRequirements = activeDevices.length >= requiredCount;
+    if (!meetsRequirements) {
+        arrayWarning.innerText = `Requires at least ${requiredCount} active devices (currently have ${activeDevices.length}).`;
+        arrayWarning.classList.remove('hidden');
+        arrayComputeBtn.disabled = true;
+    } else {
+        arrayWarning.classList.add('hidden');
+        arrayComputeBtn.disabled = false;
+    }
+}
+
+// Register checkbox change listeners
+if (arrayMinDevice) {
+    roleConfig.forEach(cfg => {
+        cfg.checkbox.addEventListener('change', () => {
+            validateArrayRequirements();
+        });
+    });
+}
+
 // ── Device select dropdown ───────────────────────────────
 function updateDeviceSelect(devices) {
+    lastDevices = devices;
     const prev = deviceSelect.value;
     deviceSelect.innerHTML = '<option value="">-- Select Device --</option>';
 
@@ -156,29 +219,28 @@ function updateDeviceSelect(devices) {
     activeDevices.forEach(d => {
         const opt = document.createElement('option');
         opt.value = d.channel_name;
-        opt.textContent = `${d.mac} (${d.ip})`;
+        const displayName = d.nickname && d.nickname !== d.mac ? d.nickname : d.mac;
+        opt.textContent = `${displayName} (${d.ip})`;
         if (d.channel_name === prev) opt.selected = true;
         deviceSelect.appendChild(opt);
     });
 
     // Populate role selectors
     if (arrayMinDevice) {
-        roleSelects.forEach(select => {
-            const currentVal = select.value;
-            select.innerHTML = '<option value="">-- Select Device --</option>';
+        roleConfig.forEach(cfg => {
+            const currentVal = cfg.select.value;
+            cfg.select.innerHTML = '<option value="">-- Select Device --</option>';
             activeDevices.forEach(d => {
                 const opt = document.createElement('option');
                 opt.value = d.channel_name;
-                opt.textContent = `${d.mac} (${d.ip})`;
+                const displayName = d.nickname && d.nickname !== d.mac ? d.nickname : d.mac;
+                opt.textContent = `${displayName} (${d.ip})`;
                 if (d.channel_name === currentVal) opt.selected = true;
-                select.appendChild(opt);
+                cfg.select.appendChild(opt);
             });
-            select.disabled = (activeDevices.length < 5);
         });
 
-        const meetsRequirements = activeDevices.length >= 5;
-        arrayWarning.classList.toggle('hidden', meetsRequirements);
-        arrayComputeBtn.disabled = !meetsRequirements;
+        validateArrayRequirements();
     }
 }
 
@@ -307,49 +369,54 @@ if (arrayComputeBtn) {
             return;
         }
 
-        const minChan = arrayMinDevice.value;
-        const maxChan = arrayMaxDevice.value;
-        const max2Chan = array2maxDevice.value;
-        const min2Chan = array2minDevice.value;
-        const countChan = arrayCountDevice.value;
-
-        if (!minChan || !maxChan || !max2Chan || !min2Chan || !countChan) {
-            setArrayStatus('Error: Please select a device for every role.', 'status-error');
+        const checkedConfig = roleConfig.filter(cfg => cfg.checkbox.checked);
+        if (checkedConfig.length === 0) {
+            setArrayStatus('Error: Please select at least one task to compute.', 'status-error');
             return;
         }
 
-        const selectedChannels = [minChan, maxChan, max2Chan, min2Chan, countChan];
+        // Validate that a device is selected for all checked tasks
+        const missingDevice = checkedConfig.some(cfg => !cfg.select.value);
+        if (missingDevice) {
+            setArrayStatus('Error: Please select a device for every checked role.', 'status-error');
+            return;
+        }
+
+        // Validate that selected devices are unique
+        const selectedChannels = checkedConfig.map(cfg => cfg.select.value);
         const uniqueChannels = new Set(selectedChannels);
-        if (uniqueChannels.size !== 5) {
-            setArrayStatus('Error: You must assign a different unique device to each role.', 'status-error');
+        if (uniqueChannels.size !== checkedConfig.length) {
+            setArrayStatus('Error: You must assign a different unique device to each checked role.', 'status-error');
             return;
         }
 
-        // Reset UI results
-        resMin.innerText = '-';
-        resMax.innerText = '-';
-        res2max.innerText = '-';
-        res2min.innerText = '-';
-        resCount.innerText = '-';
-        resMin.className = 'cell-bold';
-        resMax.className = 'cell-bold';
-        res2max.className = 'cell-bold';
-        res2min.className = 'cell-bold';
-        resCount.className = 'cell-bold';
+        // Reset UI results: set checked ones to '-' and unchecked to 'Skipped'
+        roleConfig.forEach(cfg => {
+            if (cfg.checkbox.checked) {
+                cfg.span.innerText = '-';
+                cfg.span.className = 'cell-bold';
+            } else {
+                cfg.span.innerText = 'Skipped';
+                cfg.span.className = 'cell-bold status-idle';
+            }
+        });
 
         setArrayStatus('Sending tasks to devices...', 'status-pending');
 
         activeArrayJob = {
             array: arr,
             array_preview: arrayVal,
-            roles: {
-                min: { channel: minChan, result: null, error: null, span: resMin },
-                max: { channel: maxChan, result: null, error: null, span: resMax },
-                second_max: { channel: max2Chan, result: null, error: null, span: res2max },
-                second_min: { channel: min2Chan, result: null, error: null, span: res2min },
-                count: { channel: countChan, result: null, error: null, span: resCount }
-            }
+            roles: {}
         };
+
+        checkedConfig.forEach(cfg => {
+            activeArrayJob.roles[cfg.role] = {
+                channel: cfg.select.value,
+                result: null,
+                error: null,
+                span: cfg.span
+            };
+        });
 
         if (socket && socket.readyState === WebSocket.OPEN) {
             Object.keys(activeArrayJob.roles).forEach(role => {
@@ -407,4 +474,20 @@ function handleArrayResult(data) {
         }
         activeArrayJob = null;
     }
+}
+
+// ── Array auto-generator button ──────────────────────────
+const generateArrayBtn = document.getElementById('generate-array-btn');
+if (generateArrayBtn) {
+    generateArrayBtn.addEventListener('click', () => {
+        const arr = [];
+        for (let i = 0; i < 20; i++) {
+            // Generate random integers between 1 and 100
+            arr.push(Math.floor(Math.random() * 100) + 1);
+        }
+        arrayInput.value = arr.join(' ');
+        
+        // Trigger input event to clear any warning states
+        arrayInput.dispatchEvent(new Event('input'));
+    });
 }

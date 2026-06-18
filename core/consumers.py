@@ -7,8 +7,9 @@ from .models import DeviceStats, RewardBlock
 connected_clients = {}  # channel_name -> device info dict
 _db_status_reset_done = False
 
-CREDIT_SUCCESS = 10
-CREDIT_ERROR = 2
+# Unused now that credit calculation is time-based:
+# CREDIT_SUCCESS = 10
+# CREDIT_ERROR = 2
 
 
 @database_sync_to_async
@@ -30,6 +31,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
         connected_clients[self.channel_name] = {
             'ip': ip,
             'mac': 'Pending...',
+            'nickname': 'Pending...',
             'channel_name': self.channel_name,
             'credits': 0,
             'last_task': 'None',
@@ -65,12 +67,14 @@ class ClientConsumer(AsyncWebsocketConsumer):
 
     async def _handle_register(self, data):
         mac = data.get('mac', 'Unknown')
+        nickname = data.get('nickname', '')
         client = connected_clients.get(self.channel_name)
         if not client:
             return
 
         client['mac'] = mac
-        device = await self._get_or_create_device(mac, client['ip'])
+        client['nickname'] = nickname or mac
+        device = await self._get_or_create_device(mac, client['ip'], nickname)
 
         # Sync restored stats into the active connection
         client['credits'] = device.credits
@@ -94,9 +98,17 @@ class ClientConsumer(AsyncWebsocketConsumer):
         if mac and mac != 'Pending...':
             if data.get('task_type') == 'array_stat':
                 task_str = f"Array {data.get('stat_type', '').replace('_', ' ').capitalize()}"
+                array_length = data.get('array_length', 20)
+                task_weight = max(10, array_length * 2)
             else:
                 task_str = f"{data.get('valA', '')} {data.get('operator', '')} {data.get('valB', '')}"
-            credit = CREDIT_SUCCESS if not error else CREDIT_ERROR
+                task_weight = 10
+
+            if error:
+                credit = 2
+            else:
+                # Time-based credit: faster devices get more credit (inversely proportional to duration)
+                credit = max(1, int(round((task_weight * 10.0) / (float(duration) + 1.0))))
             duration_str = f'{duration}ms'
 
             device = await self._update_device_task_result(mac, task_str, duration_str, credit)
@@ -168,11 +180,12 @@ class ClientConsumer(AsyncWebsocketConsumer):
     # ── Database helpers ──────────────────────────────────────
 
     @database_sync_to_async
-    def _get_or_create_device(self, mac, ip):
+    def _get_or_create_device(self, mac, ip, nickname=""):
         device, created = DeviceStats.objects.get_or_create(
             mac=mac,
             defaults={
                 'ip': ip,
+                'nickname': nickname or mac,
                 'credits': 0,
                 'last_task': 'None',
                 'last_duration': '-',
@@ -180,10 +193,11 @@ class ClientConsumer(AsyncWebsocketConsumer):
                 'status': 'Connected',
             }
         )
-        if not created:
-            device.ip = ip
-            device.status = 'Connected'
-            device.save()
+        device.ip = ip
+        device.status = 'Connected'
+        if nickname:
+            device.nickname = nickname
+        device.save()
         return device
 
     @database_sync_to_async
@@ -215,7 +229,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
     def _get_all_leaderboard_devices(self):
         return list(
             DeviceStats.objects.values(
-                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
+                'mac', 'ip', 'nickname', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
             ).order_by('-credits')
         )
 
@@ -373,6 +387,6 @@ class AdminConsumer(AsyncWebsocketConsumer):
     def _get_all_leaderboard(self):
         return list(
             DeviceStats.objects.values(
-                'mac', 'ip', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
+                'mac', 'ip', 'nickname', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
             ).order_by('-credits')
         )

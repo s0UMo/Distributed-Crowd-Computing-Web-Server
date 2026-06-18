@@ -276,10 +276,17 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 @media (max-width: 600px) {
     body { padding: 0 10px 10px 10px; }
 
-    .bento { grid-template-columns: 1fr; }
+    .bento { grid-template-columns: minmax(0, 1fr); }
 
-    .card-agreement, .tab-container, .card-leaderboard, .card-log { grid-column: span 1; }
-    .card-info { grid-column: span 1; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .card-agreement, .tab-container, .card-leaderboard, .card-log, .card-info {
+        grid-column: span 1;
+        min-width: 0;
+    }
+    .card-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
 
     .header {
         flex-direction: row;
@@ -307,4 +314,33 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
     .agreement-textarea, input, select, textarea {
         font-size: 16px !important;
     }
+    .nickname-input { padding: 10px 14px; }
 }
+
+/* ── Nickname Input styles (custom added) ── */
+.info-item-nickname {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+.nickname-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #333;
+    transition: all 0.2s ease;
+}
+.nickname-input:focus {
+    border-color: #999;
+    background: #fff;
+    outline: none;
+}
+.nickname-input::placeholder { color: #aaa; }
+

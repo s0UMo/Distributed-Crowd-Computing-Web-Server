@@ -5,6 +5,7 @@ from django.utils import timezone
 class DeviceStats(models.Model):
     mac = models.CharField(max_length=17, unique=True)
     ip = models.CharField(max_length=45, default='Unknown')
+    nickname = models.CharField(max_length=100, default='')
     credits = models.IntegerField(default=0)
     last_task = models.CharField(max_length=255, default='None')
     last_duration = models.CharField(max_length=50, default='-')
@@ -12,7 +13,7 @@ class DeviceStats(models.Model):
     status = models.CharField(max_length=50, default='Disconnected')
 
     def __str__(self):
-        return f"{self.mac} ({self.credits} credits)"
+        return f"{self.nickname or self.mac} ({self.credits} credits)"
 
 
 class RewardBlock(models.Model):

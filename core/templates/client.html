@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Distributed Crowd Computing Client</title>
-    <link rel="stylesheet" href="{% static 'core/css/client.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/client.css' %}?v=2.0.4">
 </head>
 <body>
 
@@ -35,6 +35,10 @@
             <div class="info-item">
                 <span class="info-label">Status:</span>
                 <span id="status-text" class="status-disconnected">Disconnected</span>
+            </div>
+            <div class="info-item-nickname">
+                <span class="info-label">Nickname:</span>
+                <input type="text" id="device-nickname" placeholder="Enter friendly nickname..." class="nickname-input">
             </div>
         </div>
 
@@ -98,6 +102,6 @@ USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
 
     </div>
 
-    <script src="{% static 'core/js/client.js' %}"></script>
+    <script src="{% static 'core/js/client.js' %}?v=2.0.4"></script>
 </body>
 </html>

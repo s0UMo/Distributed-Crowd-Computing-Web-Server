@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crowd Computing Admin Dashboard</title>
-    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.0.4">
 </head>
 <body>
 
@@ -106,39 +106,66 @@
             <div class="hidden">
                 <div class="calc-field">
                     <label class="calc-label">Array (space-separated numbers)</label>
-                    <input type="text" id="array-input" placeholder="e.g. 10 20 50 30 5" class="calc-input">
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="array-input" placeholder="e.g. 10 20 50 30 5" class="calc-input" style="flex: 1; min-width: 0;">
+                        <button type="button" id="generate-array-btn" class="icon-btn-generate" title="Generate Random Array (20 elements)">
+                            <svg class="generate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <path d="M16 8h.01"></path>
+                                <path d="M8 8h.01"></path>
+                                <path d="M8 16h.01"></path>
+                                <path d="M16 16h.01"></path>
+                                <path d="M12 12h.01"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="calc-field">
-                    <label class="calc-label">Device for Minimum</label>
+                <div class="calc-field-row">
+                    <div class="calc-checkbox-label-wrapper">
+                        <input type="checkbox" id="array-min-enable" checked class="calc-checkbox">
+                        <label class="calc-label" style="margin-bottom: 0;">Device for Minimum</label>
+                    </div>
                     <select id="array-min-device" class="calc-select role-select">
                         <option value="">-- Select Device --</option>
                     </select>
                 </div>
 
-                <div class="calc-field">
-                    <label class="calc-label">Device for Maximum</label>
+                <div class="calc-field-row">
+                    <div class="calc-checkbox-label-wrapper">
+                        <input type="checkbox" id="array-max-enable" checked class="calc-checkbox">
+                        <label class="calc-label" style="margin-bottom: 0;">Device for Maximum</label>
+                    </div>
                     <select id="array-max-device" class="calc-select role-select">
                         <option value="">-- Select Device --</option>
                     </select>
                 </div>
 
-                <div class="calc-field">
-                    <label class="calc-label">Device for Second Maximum</label>
+                <div class="calc-field-row">
+                    <div class="calc-checkbox-label-wrapper">
+                        <input type="checkbox" id="array-2max-enable" checked class="calc-checkbox">
+                        <label class="calc-label" style="margin-bottom: 0;">Device for Second Maximum</label>
+                    </div>
                     <select id="array-2max-device" class="calc-select role-select">
                         <option value="">-- Select Device --</option>
                     </select>
                 </div>
 
-                <div class="calc-field">
-                    <label class="calc-label">Device for Second Minimum</label>
+                <div class="calc-field-row">
+                    <div class="calc-checkbox-label-wrapper">
+                        <input type="checkbox" id="array-2min-enable" checked class="calc-checkbox">
+                        <label class="calc-label" style="margin-bottom: 0;">Device for Second Minimum</label>
+                    </div>
                     <select id="array-2min-device" class="calc-select role-select">
                         <option value="">-- Select Device --</option>
                     </select>
                 </div>
 
-                <div class="calc-field">
-                    <label class="calc-label">Device for Element Count</label>
+                <div class="calc-field-row">
+                    <div class="calc-checkbox-label-wrapper">
+                        <input type="checkbox" id="array-count-enable" checked class="calc-checkbox">
+                        <label class="calc-label" style="margin-bottom: 0;">Device for Element Count</label>
+                    </div>
                     <select id="array-count-device" class="calc-select role-select">
                         <option value="">-- Select Device --</option>
                     </select>
@@ -150,16 +177,31 @@
 
                 <button id="array-compute-btn" class="compute-btn" disabled>Compute Stats</button>
 
-                <div class="calc-result">
-                    <div style="font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; margin-bottom: 6px;">Results:</div>
-                    <div id="array-results-container" style="font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.5; color: #444;">
-                        <div>Minimum = <span id="res-min" class="cell-bold">-</span></div>
-                        <div>Maximum = <span id="res-max" class="cell-bold">-</span></div>
-                        <div>Second Maximum = <span id="res-2max" class="cell-bold">-</span></div>
-                        <div>Second Minimum = <span id="res-2min" class="cell-bold">-</span></div>
-                        <div>Element Count = <span id="res-count" class="cell-bold">-</span></div>
+                <div class="calc-result-box">
+                    <div class="calc-result-header">Results</div>
+                    <div id="array-results-container" class="results-grid">
+                        <div class="result-row">
+                            <span class="result-label">Minimum</span>
+                            <span class="result-value" id="res-min">-</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Maximum</span>
+                            <span class="result-value" id="res-max">-</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Second Maximum</span>
+                            <span class="result-value" id="res-2max">-</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Second Minimum</span>
+                            <span class="result-value" id="res-2min">-</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Element Count</span>
+                            <span class="result-value" id="res-count">-</span>
+                        </div>
                     </div>
-                    <div id="array-status" class="calc-status status-idle" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px;">Idle</div>
+                    <div id="array-status" class="calc-status status-idle">Idle</div>
                 </div>
             </div>
         </div>
@@ -220,6 +262,6 @@
 
     </div>
 
-    <script src="{% static 'core/js/admin.js' %}"></script>
+    <script src="{% static 'core/js/admin.js' %}?v=2.0.4"></script>
 </body>
 </html>

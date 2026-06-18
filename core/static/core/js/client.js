@@ -1,5 +1,25 @@
 let socket = null;
 
+// Safe storage helper with in-memory fallback for mobile WebView / Private Browsing compatibility
+const memoryStorage = {};
+const safeStorage = {
+    getItem(key) {
+        try {
+            return localStorage.getItem(key) || memoryStorage[key] || null;
+        } catch (e) {
+            return memoryStorage[key] || null;
+        }
+    },
+    setItem(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) {
+            // fallback silently
+        }
+        memoryStorage[key] = value;
+    }
+};
+
 // ── Element references ───────────────────────────────────
 const topControlBar      = document.getElementById('top-control-bar');
 const mergedInfoCard     = document.getElementById('merged-info-card');
@@ -39,11 +59,15 @@ function updateLeaderboardTable(leaderboard) {
         const creditClass = row.last_credit > 0 ? 'credit-positive' : '';
         const creditText = row.last_credit > 0 ? '+' + row.last_credit : '0';
         const isSelf = (row.mac === deviceMac);
-        const deviceDisplay = isSelf ? `${row.mac} (You)` : `${row.mac} (${row.ip})`;
+        
+        const displayName = row.nickname && row.nickname !== row.mac ? row.nickname : row.mac;
+        const tooltip = `MAC: ${row.mac} | IP: ${row.ip}`;
+        const selfText = isSelf ? ' (You)' : '';
+        const deviceHtml = `<span title="${tooltip}" onclick="alert('Device: ${displayName}\\nMAC: ${row.mac}\\nIP: ${row.ip}')" style="cursor: help; border-bottom: 1px dotted #ccc;">${displayName}</span>${selfText}${offline}`;
 
         tr.innerHTML = `
             <td class="cell-center cell-bold">${rank}</td>
-            <td class="cell-mono">${deviceDisplay}${offline}</td>
+            <td class="cell-mono">${deviceHtml}</td>
             <td>${row.last_task}</td>
             <td class="cell-right cell-mono">${row.last_duration}</td>
             <td class="cell-right cell-mono ${creditClass}">${creditText}</td>
@@ -89,7 +113,7 @@ function setUIState(state) {
 
 // ── MAC address persistence ──────────────────────────────
 function getOrCreateMacAddress() {
-    let mac = localStorage.getItem('device_mac');
+    let mac = safeStorage.getItem('device_mac');
     if (!mac) {
         const hex = '0123456789ABCDEF';
         const parts = [];
@@ -97,7 +121,7 @@ function getOrCreateMacAddress() {
             parts.push(hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
         }
         mac = parts.join(':');
-        localStorage.setItem('device_mac', mac);
+        safeStorage.setItem('device_mac', mac);
     }
     return mac;
 }
@@ -105,8 +129,53 @@ function getOrCreateMacAddress() {
 const deviceMac = getOrCreateMacAddress();
 macDisplay.innerText = deviceMac;
 
+// Nickname handling
+const nicknameInput = document.getElementById('device-nickname');
+let deviceNickname = safeStorage.getItem('device_nickname') || '';
+let registerTimeout = null;
+
+if (nicknameInput) {
+    nicknameInput.value = deviceNickname;
+
+    const saveAndSyncNickname = (isImmediate = false) => {
+        deviceNickname = nicknameInput.value.trim();
+        safeStorage.setItem('device_nickname', deviceNickname);
+
+        if (registerTimeout) {
+            clearTimeout(registerTimeout);
+            registerTimeout = null;
+        }
+
+        if (isImmediate) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'register', mac: deviceMac, nickname: deviceNickname }));
+            }
+        } else {
+            registerTimeout = setTimeout(() => {
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: 'register', mac: deviceMac, nickname: deviceNickname }));
+                }
+            }, 600); // 600ms debounce
+        }
+    };
+
+    nicknameInput.addEventListener('input', () => {
+        saveAndSyncNickname(false);
+    });
+
+    nicknameInput.addEventListener('blur', () => {
+        saveAndSyncNickname(true);
+    });
+
+    nicknameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            nicknameInput.blur();
+        }
+    });
+}
+
 // ── Initial page state ───────────────────────────────────
-const hasAccepted = localStorage.getItem('agreement_accepted') === 'true';
+const hasAccepted = safeStorage.getItem('agreement_accepted') === 'true';
 setUIState(hasAccepted ? 'accepted' : 'agreement');
 
 // ── WebSocket lifecycle ──────────────────────────────────
@@ -122,9 +191,9 @@ function startContributing() {
     socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {
-        localStorage.setItem('agreement_accepted', 'true');
+        safeStorage.setItem('agreement_accepted', 'true');
         setUIState('connected');
-        socket.send(JSON.stringify({ type: 'register', mac: deviceMac }));
+        socket.send(JSON.stringify({ type: 'register', mac: deviceMac, nickname: deviceNickname }));
     };
 
     socket.onmessage = (e) => {
@@ -263,8 +332,11 @@ function handleTask(data) {
         error,
         duration,
     };
+    if (data.task_type === 'array_stat' && Array.isArray(data.array)) {
+        responsePayload.array_length = data.array.length;
+    }
     for (let k in data) {
-        if (!['type', 'admin_channel', 'valA', 'valB', 'operator', 'array'].includes(k)) {
+        if (!['type', 'admin_channel', 'array'].includes(k)) {
             responsePayload[k] = data[k];
         }
     }
