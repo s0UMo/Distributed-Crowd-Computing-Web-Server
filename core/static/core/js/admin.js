@@ -226,6 +226,18 @@ clearLeaderboardBtn.addEventListener('click', () => {
     }
 });
 
+// ── Verify Blockchain Button ─────────────────────────────
+const verifyBlockchainBtn = document.getElementById('verify-blockchain-btn');
+if (verifyBlockchainBtn) {
+    verifyBlockchainBtn.addEventListener('click', () => {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: 'verify_blockchain' }));
+        } else {
+            alert('Error: Dashboard is not connected to server.');
+        }
+    });
+}
+
 // ── WebSocket connection ─────────────────────────────────
 function connectDashboard() {
     const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -253,6 +265,13 @@ function connectDashboard() {
                     } else {
                         setCalcStatus(`Device [${data.client_mac}] computed: ${pendingCalc || ''} = ${data.result}`, 'status-success');
                     }
+                }
+            }
+            if (data.type === 'blockchain_verification') {
+                if (data.secure) {
+                    alert(`✅ Blockchain Ledger Verified!\n\n${data.details}`);
+                } else {
+                    alert(`🚨 SECURITY ALERT 🚨\n\n${data.details}`);
                 }
             }
         } catch (err) {

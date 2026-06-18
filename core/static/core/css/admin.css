@@ -202,6 +202,22 @@ body {
 .icon-btn:active { background-color: #fcd2d2; }
 .dustbin-icon { width: 18px; height: 18px; }
 
+.icon-btn-verify {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    color: #27ae60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s, color 0.15s;
+}
+.icon-btn-verify:hover { background-color: #e8f8f0; color: #219653; }
+.icon-btn-verify:active { background-color: #d1f2e1; }
+.verify-icon { width: 18px; height: 18px; }
+
 /* ── Calculator ───────────────────────────────────────────── */
 .calc-field { margin-bottom: 10px; }
 .calc-label {

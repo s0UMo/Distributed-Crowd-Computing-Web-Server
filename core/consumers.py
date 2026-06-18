@@ -1,7 +1,7 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
-from .models import DeviceStats
+from .models import DeviceStats, RewardBlock
 
 # In-memory registries (reset on server restart).
 connected_clients = {}  # channel_name -> device info dict
@@ -195,6 +195,14 @@ class ClientConsumer(AsyncWebsocketConsumer):
             device.last_duration = duration_str
             device.last_credit = credit
             device.save()
+
+            # Record block in blockchain
+            RewardBlock.objects.create(
+                server="AdminServer",
+                device_mac=mac,
+                reward=credit
+            )
+
             return device
         except DeviceStats.DoesNotExist:
             return None
@@ -242,8 +250,18 @@ class AdminConsumer(AsyncWebsocketConsumer):
                 await self._handle_calculate(data)
             elif msg_type == 'clear_leaderboard':
                 await self._clear_all_leaderboard_data()
+            elif msg_type == 'verify_blockchain':
+                await self._handle_verify_blockchain()
         except Exception as e:
             print(f'AdminConsumer error: {e}')
+
+    async def _handle_verify_blockchain(self):
+        res = await self._verify_blockchain_integrity()
+        await self.send(text_data=json.dumps({
+            'type': 'blockchain_verification',
+            'secure': res['secure'],
+            'details': res['details']
+        }))
 
     # ── Calculate dispatch ────────────────────────────────────
 
@@ -321,6 +339,35 @@ class AdminConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def _db_clear_leaderboard(self):
         DeviceStats.objects.all().delete()
+        RewardBlock.objects.all().delete()
+
+    @database_sync_to_async
+    def _verify_blockchain_integrity(self):
+        blocks = list(RewardBlock.objects.order_by('id'))
+        if not blocks:
+            return {
+                "secure": True,
+                "details": "Blockchain is empty. No blocks to verify."
+            }
+
+        for i, block in enumerate(blocks):
+            recalculated = block.generate_hash()
+            if recalculated != block.current_hash:
+                return {
+                    "secure": False,
+                    "details": f"Unauthorized Modification Detected!\nLocation (Block Number): {i + 1}\nAffected Device: {block.device_mac}\nStored Hash: {block.current_hash}\nRecalculated Hash: {recalculated}"
+                }
+            if i > 0:
+                prev_block = blocks[i - 1]
+                if block.previous_hash != prev_block.current_hash:
+                    return {
+                        "secure": False,
+                        "details": f"Blockchain Integrity Violated!\nLocation (Block Number): {i + 1}\nAffected Device: {block.device_mac}\nExpected Previous Hash: {prev_block.current_hash}\nStored Previous Hash: {block.previous_hash}"
+                    }
+        return {
+            "secure": True,
+            "details": f"Blockchain Secure!\nTotal verified blocks: {len(blocks)}\nNo unauthorized changes detected."
+        }
 
     @database_sync_to_async
     def _get_all_leaderboard(self):
