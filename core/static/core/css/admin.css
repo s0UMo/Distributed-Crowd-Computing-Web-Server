@@ -458,4 +458,113 @@ body {
     color: #e74c3c;
 }
 
+/* ── Header Navigation Link ── */
+.header-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.header-nav-link:hover {
+    background: #fafafa;
+    border-color: #999;
+    color: #1a1a1a;
+}
+
+/* ── Metrics Grid (Blockchain Page) ── */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.metric-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px;
+    justify-content: center;
+}
+.metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+.metric-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+/* ── Ledger Table Styles ── */
+.card-ledger {
+    min-width: 0;
+}
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 8px;
+}
+.ledger-table th,
+.ledger-table td {
+    padding: 10px 12px;
+    text-align: left;
+}
+.ledger-table th {
+    background: #f7f7f7;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid #eee;
+}
+.ledger-table td {
+    border-bottom: 1px solid #f0f0f0;
+}
+.ledger-table tr:last-child td {
+    border-bottom: none;
+}
+.node-recipient {
+    font-weight: 600;
+    color: #1a1a1a;
+    border-bottom: 1px dotted #ccc;
+    cursor: help;
+}
+.hash-value {
+    border-bottom: 1px dotted #ccc;
+    cursor: help;
+    color: #666;
+}
+
+/* ── Blockchain Mobile Adjustments ── */
+@media (max-width: 600px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .metric-card {
+        padding: 12px 16px;
+    }
+    .metric-value {
+        font-size: 18px;
+    }
+    .ledger-table th,
+    .ledger-table td {
+        padding: 8px;
+        font-size: 12px;
+    }
+}
+
 

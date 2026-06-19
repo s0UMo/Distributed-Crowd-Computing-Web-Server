@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptographic Transaction Ledger</title>
+    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.0.4">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>Cryptographic Ledger</h1>
+        <div class="admin-header-stats">
+            <a href="{% url 'admin_dashboard' %}" class="header-nav-link">Back to Admin</a>
+        </div>
+    </header>
+
+    <!-- Bento Grid -->
+    <div class="bento" style="grid-template-columns: 1fr;">
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+            <div class="card metric-card">
+                <span class="metric-label">Total Blocks</span>
+                <span class="metric-value">{{ total_blocks }}</span>
+            </div>
+            <div class="card metric-card">
+                <span class="metric-label">Rewarded Credits</span>
+                <span class="metric-value">+{{ total_rewards }}</span>
+            </div>
+            <div class="card metric-card">
+                <span class="metric-label">Chain Integrity</span>
+                {% if is_secure %}
+                    <span class="metric-value status-success" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg class="verify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        SECURE
+                    </span>
+                {% else %}
+                    <span class="metric-value status-error" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        BREACHED (Block #{{ tampered_block_id }})
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Ledger Transaction Table Card -->
+        <div class="card card-ledger" style="margin-top: 16px;">
+            <div class="card-title">Cryptographic Reward Logs</div>
+            <div class="table-scroll">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th class="cell-center" style="width: 70px;">Block ID</th>
+                            <th>Timestamp</th>
+                            <th>Recipient Node</th>
+                            <th class="cell-right" style="width: 120px;">Reward Issued</th>
+                            <th>Previous Hash</th>
+                            <th>Current Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if blocks %}
+                            {% for b in blocks %}
+                                <tr>
+                                    <td class="cell-center cell-bold">#{{ b.id }}</td>
+                                    <td class="cell-mono" style="font-size: 12px; color: #666;">{{ b.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                    <td>
+                                        {% if b.nickname %}
+                                            <span class="node-recipient" title="MAC: {{ b.device_mac }}" onclick="alert('Device Nickname: {{ b.nickname }}\nMAC Address: {{ b.device_mac }}')">{{ b.nickname }}</span>
+                                        {% else %}
+                                            <span class="node-recipient" title="MAC: {{ b.device_mac }}" onclick="alert('Device MAC Address: {{ b.device_mac }}')">{{ b.device_mac }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="cell-right cell-mono cell-bold credit-positive">+{{ b.reward }}</td>
+                                    <td>
+                                        <span class="hash-value cell-mono" title="{{ b.previous_hash }}" onclick="alert('Previous Block Hash:\n{{ b.previous_hash }}')">
+                                            {{ b.previous_hash|slice:":10" }}...
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="hash-value cell-mono" title="{{ b.current_hash }}" onclick="alert('Current Block Hash:\n{{ b.current_hash }}')">
+                                            {{ b.current_hash|slice:":10" }}...
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="cell-placeholder">No blocks found in the database. Compute tasks to generate blocks.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

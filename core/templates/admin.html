@@ -13,6 +13,7 @@
     <header class="header">
         <h1>Admin Dashboard</h1>
         <div class="admin-header-stats">
+            <a href="{% url 'blockchain_ledger' %}" class="header-nav-link">View Ledger</a>
             <div class="stat-item">
                 <span class="stat-label">Devices:</span>
                 <span id="device-count" class="stat-value">{{ initial_devices|length }}</span>
