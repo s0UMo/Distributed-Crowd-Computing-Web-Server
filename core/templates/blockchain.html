@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cryptographic Transaction Ledger</title>
-    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.0.4">
+    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.0.8">
 </head>
 <body>
 
@@ -32,23 +32,34 @@
             </div>
             <div class="card metric-card">
                 <span class="metric-label">Chain Integrity</span>
-                {% if is_secure %}
-                    <span class="metric-value status-success" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg class="verify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                        SECURE
-                    </span>
-                {% else %}
-                    <span class="metric-value status-error" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                            <line x1="12" y1="9" x2="12" y2="13"></line>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
-                        BREACHED (Block #{{ tampered_block_id }})
-                    </span>
-                {% endif %}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 12px; flex-wrap: wrap;">
+                    {% if is_secure %}
+                        <span class="metric-value status-success" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
+                            <svg class="verify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                            SECURE
+                        </span>
+                    {% else %}
+                        <span class="metric-value status-error" style="font-size: 18px; display: inline-flex; align-items: center; gap: 6px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            BREACHED (Block #{{ tampered_block_id }})
+                        </span>
+                        <form method="post" action="{% url 'rebuild_chain' %}" style="margin: 0;" onsubmit="return confirm('This will recalculate all block hashes from current data. Continue?')">
+                            {% csrf_token %}
+                            <button type="submit" class="rebuild-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                                </svg>
+                                Rebuild Chain
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
@@ -70,8 +81,10 @@
                     <tbody>
                         {% if blocks %}
                             {% for b in blocks %}
-                                <tr>
-                                    <td class="cell-center cell-bold">#{{ b.id }}</td>
+                                <tr class="{% if not b.is_secure %}row-breached{% endif %}">
+                                    <td class="cell-center cell-bold">
+                                        <span>#{{ b.id }}</span>
+                                    </td>
                                     <td class="cell-mono" style="font-size: 12px; color: #666;">{{ b.timestamp|date:"Y-m-d H:i:s" }}</td>
                                     <td>
                                         {% if b.nickname %}
@@ -80,16 +93,36 @@
                                             <span class="node-recipient" title="MAC: {{ b.device_mac }}" onclick="alert('Device MAC Address: {{ b.device_mac }}')">{{ b.device_mac }}</span>
                                         {% endif %}
                                     </td>
-                                    <td class="cell-right cell-mono cell-bold credit-positive">+{{ b.reward }}</td>
-                                    <td>
-                                        <span class="hash-value cell-mono" title="{{ b.previous_hash }}" onclick="alert('Previous Block Hash:\n{{ b.previous_hash }}')">
-                                            {{ b.previous_hash|slice:":10" }}...
-                                        </span>
+                                    <td class="cell-right cell-mono cell-bold credit-positive">
+                                        {% if not b.self_hash_valid %}
+                                            <span class="reward-tampered">+{{ b.reward }}</span>
+                                        {% else %}
+                                            +{{ b.reward }}
+                                        {% endif %}
                                     </td>
                                     <td>
-                                        <span class="hash-value cell-mono" title="{{ b.current_hash }}" onclick="alert('Current Block Hash:\n{{ b.current_hash }}')">
-                                            {{ b.current_hash|slice:":10" }}...
-                                        </span>
+                                        {% if not b.link_valid %}
+                                            <div class="hash-invalid" title="Chain link broken! Previous block data was tampered." onclick="alert('Previous Hash (Stored in DB): {{ b.previous_hash }}\nExpected Hash (Calculated from previous block): {{ b.calculated_hash_prev }}')">
+                                                <span class="hash-stored-mismatch" style="color: #777;">{{ b.previous_hash|slice:":10" }}...</span>
+                                                <span class="hash-expected-calc">Expected: {{ b.calculated_hash_prev|slice:":10" }}...</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="hash-value cell-mono" title="{{ b.previous_hash }}" onclick="alert('Previous Block Hash:\n{{ b.previous_hash }}')">
+                                                {{ b.previous_hash|slice:":10" }}...
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if not b.self_hash_valid %}
+                                            <div class="hash-invalid" title="Self-hash mismatch! Block data was tampered." onclick="alert('Stored Hash (in DB): {{ b.current_hash }}\nCalculated Hash (from block fields): {{ b.calculated_hash }}')">
+                                                <span class="hash-stored-mismatch" style="text-decoration: line-through; color: #777;">{{ b.current_hash|slice:":10" }}...</span>
+                                                <span class="hash-expected-calc">Calculated: {{ b.calculated_hash|slice:":10" }}...</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="hash-value cell-mono" title="{{ b.current_hash }}" onclick="alert('Current Block Hash:\n{{ b.current_hash }}')">
+                                                {{ b.current_hash|slice:":10" }}...
+                                            </span>
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}

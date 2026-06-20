@@ -102,7 +102,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
                 task_weight = max(10, array_length * 2)
             else:
                 task_str = f"{data.get('valA', '')} {data.get('operator', '')} {data.get('valB', '')}"
-                task_weight = 10
+                task_weight = 3  # Simple task — lower credit weight
 
             if error:
                 credit = 2

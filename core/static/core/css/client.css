@@ -315,16 +315,18 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
         font-size: 16px !important;
     }
     .nickname-input { padding: 10px 14px; }
+    .info-item-nickname {
+        width: 100%;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+    }
 }
 
 /* ── Nickname Input styles (custom added) ── */
 .info-item-nickname {
-    width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-    border-top: 1px solid #eee;
-    padding-top: 10px;
 }
 .nickname-input {
     flex: 1;
