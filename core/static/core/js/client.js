@@ -25,14 +25,32 @@ const topControlBar      = document.getElementById('top-control-bar');
 const mergedInfoCard     = document.getElementById('merged-info-card');
 const macDisplay         = document.getElementById('device-mac');
 const statusText         = document.getElementById('status-text');
+const statusIcon         = document.getElementById('status-icon');
 const toggleCheckbox     = document.getElementById('toggle-contrib-checkbox');
 const startBtn           = document.getElementById('start-btn');
 const agreementSection   = document.getElementById('agreement-section');
 const leaderboardSection = document.getElementById('leaderboard-section');
 const taskLogSection     = document.getElementById('task-log-section');
-const tabContainer       = document.getElementById('tab-container');
-const tabLeaderboardBtn  = document.getElementById('tab-leaderboard-btn');
-const tabComputationsBtn = document.getElementById('tab-computations-btn');
+const mobileTabContainer = document.getElementById('mobile-tab-container');
+const mobileTabLeaderboard = document.getElementById('mobile-tab-leaderboard');
+const mobileTabLog       = document.getElementById('mobile-tab-log');
+
+// ── Mobile tab switching ──────────────────────────────────
+if (mobileTabLeaderboard && mobileTabLog) {
+    mobileTabLeaderboard.addEventListener('click', () => {
+        mobileTabLeaderboard.classList.add('active');
+        mobileTabLog.classList.remove('active');
+        leaderboardSection.classList.remove('mobile-hidden');
+        taskLogSection.classList.add('mobile-hidden');
+    });
+
+    mobileTabLog.addEventListener('click', () => {
+        mobileTabLog.classList.add('active');
+        mobileTabLeaderboard.classList.remove('active');
+        leaderboardSection.classList.add('mobile-hidden');
+        taskLogSection.classList.remove('mobile-hidden');
+    });
+}
 
 // ── Visibility helpers ───────────────────────────────────
 function show(el) { el.classList.remove('hidden'); }
@@ -77,19 +95,6 @@ function updateLeaderboardTable(leaderboard) {
     });
 }
 
-// ── Tab switching ────────────────────────────────────────
-function switchTab(tab) {
-    const isLeaderboard = (tab === 'leaderboard');
-    isLeaderboard ? show(leaderboardSection) : hide(leaderboardSection);
-    isLeaderboard ? hide(taskLogSection)     : show(taskLogSection);
-
-    tabLeaderboardBtn.className  = isLeaderboard ? 'tab-btn active'   : 'tab-btn inactive';
-    tabComputationsBtn.className = isLeaderboard ? 'tab-btn inactive' : 'tab-btn active';
-}
-
-tabLeaderboardBtn.addEventListener('click', () => switchTab('leaderboard'));
-tabComputationsBtn.addEventListener('click', () => switchTab('contributions'));
-
 // ── UI state helper ──────────────────────────────────────
 function setUIState(state) {
     const accepted  = (state === 'accepted' || state === 'connected');
@@ -98,17 +103,32 @@ function setUIState(state) {
     accepted ? show(topControlBar)    : hide(topControlBar);
     accepted ? show(mergedInfoCard)   : hide(mergedInfoCard);
     accepted ? hide(agreementSection) : show(agreementSection);
-    accepted ? show(tabContainer)     : hide(tabContainer);
-    hide(leaderboardSection);
-    hide(taskLogSection);
-
-    if (accepted) switchTab('leaderboard');
+    accepted ? show(mobileTabContainer) : hide(mobileTabContainer);
+    
+    if (accepted) {
+        show(leaderboardSection);
+        show(taskLogSection);
+        
+        // Reset mobile tab states on load
+        if (mobileTabLeaderboard && mobileTabLog) {
+            mobileTabLeaderboard.classList.add('active');
+            mobileTabLog.classList.remove('active');
+            leaderboardSection.classList.remove('mobile-hidden');
+            taskLogSection.classList.add('mobile-hidden');
+        }
+    } else {
+        hide(leaderboardSection);
+        hide(taskLogSection);
+    }
 
     toggleCheckbox.disabled = !accepted;
     toggleCheckbox.checked  = connected;
 
     statusText.innerText = connected ? 'Connected' : 'Disconnected';
-    statusText.className = connected ? 'status-connected' : 'status-disconnected';
+    statusText.className = 'stat-value ' + (connected ? 'status-connected' : 'status-disconnected');
+    if (statusIcon) {
+        statusIcon.className = 'status-icon ' + (connected ? 'status-connected' : 'status-disconnected');
+    }
 }
 
 // ── MAC address persistence ──────────────────────────────
@@ -184,7 +204,10 @@ function startContributing() {
     const wsUrl = `${wsProtocol}//${location.host}/ws/client/`;
 
     statusText.innerText = 'Connecting...';
-    statusText.className = 'status-connecting';
+    statusText.className = 'stat-value status-connecting';
+    if (statusIcon) {
+        statusIcon.className = 'status-icon status-connecting';
+    }
     startBtn.disabled = true;
     toggleCheckbox.disabled = true;
 

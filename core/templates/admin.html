@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crowd Computing Admin Dashboard</title>
-    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.0.5">
+    <link rel="stylesheet" href="{% static 'core/css/admin.css' %}?v=2.1.9">
 </head>
 <body>
 
@@ -13,49 +13,33 @@
     <header class="header">
         <h1>Admin Dashboard</h1>
         <div class="admin-header-stats">
-            <a href="{% url 'blockchain_ledger' %}" class="header-nav-link">View Ledger</a>
+            <a href="{% url 'blockchain_ledger' %}" class="header-nav-link">
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M9.29289 1.29289C9.48043 1.10536 9.73478 1 10 1H18C19.6569 1 21 2.34315 21 4V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V8C3 7.73478 3.10536 7.48043 3.29289 7.29289L9.29289 1.29289ZM18 3H11V8C11 8.55228 10.5523 9 10 9H5V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V4C19 3.44772 18.5523 3 18 3ZM6.41421 7H9V4.41421L6.41421 7ZM7 13C7 12.4477 7.44772 12 8 12H16C16.5523 12 17 12.4477 17 13C17 13.5523 16.5523 14 16 14H8C7.44772 14 7 13.5523 7 13ZM7 17C7 16.4477 7.44772 16 8 16H16C16.5523 16 17 16.4477 17 17C17 17.5523 16.5523 18 16 18H8C7.44772 18 7 17.5523 7 17Z"></path>
+                </svg>
+                View Ledger
+            </a>
             <div class="stat-item">
-                <span class="stat-label">Devices:</span>
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                </svg>
+                <span class="stat-label">Online Devices:</span>
                 <span id="device-count" class="stat-value">{{ initial_devices|length }}</span>
             </div>
             <div class="stat-item">
                 <span class="stat-label">Status:</span>
                 <span id="dash-status" class="stat-value status-error">Connecting...</span>
+                <svg id="status-icon" class="stat-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6.34277267,4.93867691 C6.73329697,5.3292012 6.73329697,5.96236618 6.34277267,6.35289047 C3.21757171,9.47809143 3.21757171,14.5450433 6.34277267,17.6702443 C6.73329697,18.0607686 6.73329697,18.6939336 6.34277267,19.0844579 C5.95224838,19.4749821 5.3190834,19.4749821 4.92855911,19.0844579 C1.02230957,15.1782083 1.02230957,8.84492646 4.92855911,4.93867691 C5.3190834,4.54815262 5.95224838,4.54815262 6.34277267,4.93867691 Z M19.0743401,4.93867691 C22.9805896,8.84492646 22.9805896,15.1782083 19.0743401,19.0844579 C18.6838158,19.4749821 18.0506508,19.4749821 17.6601265,19.0844579 C17.2696022,18.6939336 17.2696022,18.0607686 17.6601265,17.6702443 C20.7853275,14.5450433 20.7853275,9.47809143 17.6601265,6.35289047 C17.2696022,5.96236618 17.2696022,5.3292012 17.6601265,4.93867691 C18.0506508,4.54815262 18.6838158,4.54815262 19.0743401,4.93867691 Z M9.3094225,7.81205295 C9.69994679,8.20257725 9.69994679,8.83574222 9.3094225,9.22626652 C7.77845993,10.7572291 7.77845993,13.2394099 9.3094225,14.7703724 C9.69994679,15.1608967 9.69994679,15.7940617 9.3094225,16.184586 C8.91889821,16.5751103 8.28573323,16.5751103 7.89520894,16.184586 C5.58319778,13.8725748 5.58319778,10.1240641 7.89520894,7.81205295 C8.28573323,7.42152866 8.91889821,7.42152866 9.3094225,7.81205295 Z M16.267742,7.81205295 C18.5797531,10.1240641 18.5797531,13.8725748 16.267742,16.184586 C15.8772177,16.5751103 15.2440527,16.5751103 14.8535284,16.184586 C14.4630041,15.7940617 14.4630041,15.1608967 14.8535284,14.7703724 C16.384491,13.2394099 16.384491,10.7572291 14.8535284,9.22626652 C14.4630041,8.83574222 14.4630041,8.20257725 14.8535284,7.81205295 C15.2440527,7.42152866 15.8772177,7.42152866 16.267742,7.81205295 Z M12.0814755,10.5814755 C12.9099026,10.5814755 13.5814755,11.2530483 13.5814755,12.0814755 C13.5814755,12.9099026 12.9099026,13.5814755 12.0814755,13.5814755 C11.2530483,13.5814755 10.5814755,12.9099026 10.5814755,12.0814755 C10.5814755,11.2530483 11.2530483,10.5814755 12.0814755,10.5814755 Z"></path>
+                </svg>
             </div>
         </div>
     </header>
 
     <!-- Bento Grid -->
     <div class="bento">
-
-        <!-- Device Registry -->
-        <div class="card card-registry">
-            <h2 class="card-title">Device Registry</h2>
-            <div class="table-scroll">
-                <table class="device-table">
-                    <thead>
-                        <tr>
-                            <th>Device (MAC \ IP)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="device-list-tbody">
-                        {% if initial_devices %}
-                            {% for device in initial_devices %}
-                                <tr>
-                                    <td class="cell-mono">{{ device.mac }} ({{ device.ip }}) [Credits: {{ device.credits|default:0 }}]</td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr id="no-devices-row">
-                                <td class="cell-placeholder">No devices currently connected.</td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Distributed Calculator (collapsible) -->
+        <!-- Left Column -->
+        <div class="bento-column">
         <div class="card card-calc">
             <div class="card-header-toggle" id="calc-header-toggle">
                 <h2 class="card-title-no-border">Distributed Calculator</h2>
@@ -67,9 +51,14 @@
             <div id="calc-content">
                 <div class="calc-field">
                     <label class="calc-label">Target Device</label>
-                    <select id="device-select" class="calc-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="device-select" class="calc-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="calc-field">
@@ -105,10 +94,12 @@
             </div>
         </div>
 
-        <!-- Distributed Array Stats (collapsible) -->
         <div class="card card-placeholder collapsed">
             <div class="card-header-toggle">
-                <h2 class="card-title-no-border">Distributed Array Stats</h2>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <h2 class="card-title-no-border">Distributed Array Stats</h2>
+                    <span id="array-warning" class="header-warning-badge hidden"></span>
+                </div>
                 <svg class="toggle-chevron collapsed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
@@ -120,13 +111,18 @@
                     <div style="display: flex; gap: 8px;">
                         <input type="text" id="array-input" placeholder="e.g. 10 20 50 30 5" class="calc-input" style="flex: 1; min-width: 0;">
                         <button type="button" id="generate-array-btn" class="icon-btn-generate" title="Generate Random Array (20 elements)">
-                            <svg class="generate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                <path d="M16 8h.01"></path>
-                                <path d="M8 8h.01"></path>
-                                <path d="M8 16h.01"></path>
-                                <path d="M16 16h.01"></path>
-                                <path d="M12 12h.01"></path>
+                            <svg class="generate-icon" viewBox="0 0 512 512" fill="currentColor">
+                                <g>
+                                    <path d="M449.531,105.602L288.463,8.989C278.473,2.994,267.235,0,256.01,0c-11.238,0-22.483,2.994-32.466,8.989 L62.475,105.602c-19.012,11.406-30.647,31.949-30.647,54.117v192.562c0,22.168,11.635,42.711,30.647,54.117l161.069,96.613 c9.982,5.988,21.228,8.989,32.466,8.989c11.226,0,22.463-3.001,32.453-8.989l161.069-96.613 c19.013-11.406,30.64-31.95,30.64-54.117V159.719C480.172,137.551,468.544,117.008,449.531,105.602z M250.599,492.733 c-6.028-0.745-11.929-2.713-17.32-5.949L72.209,390.171c-13.306-7.989-21.456-22.369-21.456-37.89V159.719 c0-6.022,1.235-11.862,3.518-17.234l196.328,117.76V492.733z M59.669,133.114c3.364-4.464,7.593-8.318,12.54-11.286l161.069-96.613 c6.995-4.196,14.85-6.29,22.731-6.29c7.868,0,15.724,2.095,22.718,6.29l161.069,96.613c4.942,2.968,9.184,6.821,12.54,11.286 L256.01,250.881L59.669,133.114z M461.253,352.281c0,15.521-8.15,29.901-21.456,37.89l-161.069,96.613 c-5.397,3.236-11.292,5.204-17.32,5.949V260.246l196.328-117.76c2.282,5.371,3.518,11.212,3.518,17.234V352.281z"/>
+                                    <path d="M382.343,115.779c-9.828-7.284-26.022-7.465-36.159-0.416c-10.15,7.049-10.405,18.677-0.577,25.948 c9.828,7.277,26.022,7.466,36.159,0.416C391.917,134.671,392.172,123.057,382.343,115.779z"/>
+                                    <path d="M165.62,113.564c-9.828-7.278-26.022-7.459-36.172-0.41c-10.137,7.056-10.392,18.67-0.571,25.948 c9.835,7.284,26.028,7.459,36.165,0.416C175.194,132.456,175.449,120.842,165.62,113.564z"/>
+                                    <path d="M273.358,115.102c-9.493-7.029-25.136-7.21-34.937-0.396c-9.801,6.814-10.056,18.039-0.557,25.068 c9.499,7.028,25.142,7.21,34.943,0.396C282.609,133.356,282.864,122.131,273.358,115.102z"/>
+                                    <path d="M89.289,248.303c11.158,6.083,20.194,1.96,20.194-9.19c0-11.158-9.036-25.129-20.194-31.211 c-11.158-6.082-20.208-1.967-20.208,9.191C69.081,228.243,78.131,242.22,89.289,248.303z"/>
+                                    <path d="M202.061,309.771c11.158,6.082,20.207,1.967,20.207-9.184c0-11.158-9.05-25.135-20.207-31.218 c-11.151-6.075-20.194-1.96-20.194,9.198C181.867,289.718,190.91,303.688,202.061,309.771z"/>
+                                    <path d="M89.289,361.082c11.158,6.082,20.194,1.967,20.194-9.19c0-11.158-9.036-25.129-20.194-31.211 c-11.158-6.083-20.208-1.967-20.208,9.19C69.081,341.029,78.131,355,89.289,361.082z"/>
+                                    <path d="M202.061,422.55c11.158,6.082,20.207,1.967,20.207-9.191c0-11.151-9.05-25.128-20.207-31.211 c-11.151-6.076-20.194-1.96-20.194,9.191C181.867,402.497,190.91,416.468,202.061,422.55z"/>
+                                    <path d="M361.948,282.911c-17.858,9.728-32.319,32.084-32.319,49.928c0,17.85,14.461,24.437,32.319,14.709 c17.844-9.734,32.319-32.09,32.319-49.941C394.267,279.762,379.792,273.176,361.948,282.911z"/>
+                                </g>
                             </svg>
                         </button>
                     </div>
@@ -137,9 +133,14 @@
                         <input type="checkbox" id="array-min-enable" checked class="calc-checkbox">
                         <label class="calc-label" style="margin-bottom: 0;">Device for Minimum</label>
                     </div>
-                    <select id="array-min-device" class="calc-select role-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="array-min-device" class="calc-select role-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="calc-field-row">
@@ -147,9 +148,14 @@
                         <input type="checkbox" id="array-max-enable" checked class="calc-checkbox">
                         <label class="calc-label" style="margin-bottom: 0;">Device for Maximum</label>
                     </div>
-                    <select id="array-max-device" class="calc-select role-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="array-max-device" class="calc-select role-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="calc-field-row">
@@ -157,9 +163,14 @@
                         <input type="checkbox" id="array-2max-enable" checked class="calc-checkbox">
                         <label class="calc-label" style="margin-bottom: 0;">Device for Second Maximum</label>
                     </div>
-                    <select id="array-2max-device" class="calc-select role-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="array-2max-device" class="calc-select role-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="calc-field-row">
@@ -167,9 +178,14 @@
                         <input type="checkbox" id="array-2min-enable" checked class="calc-checkbox">
                         <label class="calc-label" style="margin-bottom: 0;">Device for Second Minimum</label>
                     </div>
-                    <select id="array-2min-device" class="calc-select role-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="array-2min-device" class="calc-select role-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="calc-field-row">
@@ -177,14 +193,16 @@
                         <input type="checkbox" id="array-count-enable" checked class="calc-checkbox">
                         <label class="calc-label" style="margin-bottom: 0;">Device for Element Count</label>
                     </div>
-                    <select id="array-count-device" class="calc-select role-select">
-                        <option value="">-- Select Device --</option>
-                    </select>
+                    <div class="select-wrapper-with-icon">
+                        <select id="array-count-device" class="calc-select role-select">
+                            <option value="">Select Device</option>
+                        </select>
+                        <svg class="select-prefix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18H12.01M11 6H13M9.2 21H14.8C15.9201 21 16.4802 21 16.908 20.782C17.2843 20.5903 17.5903 20.2843 17.782 19.908C18 19.4802 18 18.9201 18 17.8V6.2C18 5.0799 18 4.51984 17.782 4.09202C17.5903 3.71569 17.2843 3.40973 16.908 3.21799C16.4802 3 15.9201 3 14.8 3H9.2C8.0799 3 7.51984 3 7.09202 3.21799C6.71569 3.40973 6.40973 3.71569 6.21799 4.09202C6 4.51984 6 5.07989 6 6.2V17.8C6 18.9201 6 19.4802 6.21799 19.908C6.40973 20.2843 6.71569 20.5903 7.09202 20.782C7.51984 21 8.07989 21 9.2 21Z"></path>
+                        </svg>
+                    </div>
                 </div>
 
-                <div id="array-warning" class="calc-status status-error" style="margin-bottom: 10px;">
-                    Requires at least 5 active devices.
-                </div>
 
                 <button id="array-compute-btn" class="compute-btn" disabled>Compute Stats</button>
 
@@ -217,7 +235,65 @@
             </div>
         </div>
 
-        <!-- Leaderboard -->
+        </div>
+
+        <!-- Right Column -->
+        <div class="bento-column">
+        <div class="card card-registry">
+            <div class="card-header-flex">
+                <h2 class="card-title-no-border" style="margin-bottom: 0;">Device Registry</h2>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span id="join-link-label" style="font-size: 12px; color: #888; font-family: monospace;"></span>
+                    <button id="generate-qr-btn" class="icon-btn-verify" title="Toggle QR Code">
+                        <svg class="qr-code-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <g id="System / Qr_Code">
+                                <path id="Vector" d="M19 20H20M16 20H14V17M17 17H20V14H19M14 14H16M4 16.9997C4 16.0679 4 15.6019 4.15224 15.2344C4.35523 14.7443 4.74432 14.3552 5.23438 14.1522C5.60192 14 6.06786 14 6.99974 14C7.93163 14 8.39808 14 8.76562 14.1522C9.25568 14.3552 9.64467 14.7443 9.84766 15.2344C9.9999 15.6019 9.9999 16.0681 9.9999 17C9.9999 17.9319 9.9999 18.3978 9.84766 18.7654C9.64467 19.2554 9.25568 19.6447 8.76562 19.8477C8.39808 19.9999 7.93162 19.9999 6.99974 19.9999C6.06786 19.9999 5.60192 19.9999 5.23438 19.8477C4.74432 19.6447 4.35523 19.2557 4.15224 18.7656C4 18.3981 4 17.9316 4 16.9997ZM14 6.99974C14 6.06786 14 5.60192 14.1522 5.23438C14.3552 4.74432 14.7443 4.35523 15.2344 4.15224C15.6019 4 16.0679 4 16.9997 4C17.9316 4 18.3981 4 18.7656 4.15224C19.2557 4.35523 19.6447 4.74432 19.8477 5.23438C19.9999 5.60192 19.9999 6.06812 19.9999 7C19.9999 7.93188 19.9999 8.39783 19.8477 8.76537C19.6447 9.25542 19.2557 9.64467 18.7656 9.84766C18.3981 9.9999 17.9316 9.9999 16.9997 9.9999C16.0679 9.9999 15.6019 9.9999 15.2344 9.84766C14.7443 9.64467 14.3552 9.25568 14.1522 8.76562C14 8.39808 14 7.93163 14 6.99974ZM4 6.99974C4 6.06786 4 5.60192 4.15224 5.23438C4.35523 4.74432 4.74432 4.35523 5.23438 4.15224C5.60192 4 6.06786 4 6.99974 4C7.93163 4 8.39808 4 8.76562 4.15224C9.25568 4.35523 9.64467 4.74432 9.84766 5.23438C9.9999 5.60192 9.9999 6.06812 9.9999 7C9.9999 7.93188 9.9999 8.39783 9.84766 8.76537C9.64467 9.25542 9.25568 9.64467 8.76562 9.84766C8.39808 9.9999 7.93162 9.9999 6.99974 9.9999C6.06786 9.9999 5.60192 9.9999 5.23438 9.84766C4.74432 9.64467 4.35523 9.25568 4.15224 8.76562C4 8.39808 4 7.93163 4 6.99974Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="qr-code-container" class="qr-container" style="display: none;">
+                <img id="qr-code-img" src="" alt="QR Code" class="qr-img">
+            </div>
+
+            <!-- Empty State Placeholder (when no devices connected) -->
+            <div id="registry-empty-state" class="empty-state-box{% if initial_devices %} hidden{% endif %}">
+                <svg class="empty-state-icon" viewBox="0 0 256 256" fill="currentColor">
+                    <path d="M237,19H19c-8.2,0-14.9,6.7-14.9,14.9v188.3c0,8.2,6.7,14.9,14.9,14.9h218c8.2,0,14.9-6.7,14.9-14.9V33.9 C251.9,25.7,245.2,19,237,19z M199.8,28.9c5.4,0,9.9,4.5,9.9,9.9c0,5.5-4.5,9.9-9.9,9.9s-9.9-4.5-9.9-9.9S194.4,28.9,199.8,28.9z M172.6,28.9c5.4,0,9.9,4.5,9.9,9.9c0,5.5-4.5,9.9-9.9,9.9s-9.9-4.5-9.9-9.9S167.1,28.9,172.6,28.9z M237,223.9H19V58.6h218V223.9z M227.1,48.7c-5.4,0-9.9-4.5-9.9-9.9s4.5-9.9,9.9-9.9s9.9,4.5,9.9,9.9C237,44.3,232.5,48.7,227.1,48.7z M96,74h76.1v14.4H96V74z M126,106.9h96.3v14.3H126V106.9z M126,135.5h96.3v14.3H126V135.5z M126,164.5h96.3v14.3H126V164.5z M32.6,193.1h189.8v14.3H32.6 V193.1z M32.6,106.9h67.8v70.7H32.6V106.9z"/>
+                </svg>
+                <div class="empty-state-title">Waiting for connections</div>
+                <div class="empty-state-subtitle">Scan QR or enter IP to connect.</div>
+            </div>
+
+            <div class="table-scroll{% if not initial_devices %} hidden{% endif %}" id="device-table-container">
+                <table class="device-table">
+                    <thead>
+                        <tr>
+                            <th>Device (MAC \ IP)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="device-list-tbody">
+                        {% if initial_devices %}
+                            {% for device in initial_devices %}
+                                <tr>
+                                    <td class="cell-mono">{{ device.mac }} ({{ device.ip }}) [Credits: {{ device.credits|default:0 }}]</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr id="no-devices-row">
+                                <td class="cell-placeholder">No devices currently connected.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        </div>
+
+        <!-- Full Width Leaderboard on Desktop -->
         <div class="card card-admin-leaderboard">
             <div class="card-header-flex">
                 <h2 class="card-title-no-border">Leaderboard</h2>
@@ -270,9 +346,8 @@
                 </table>
             </div>
         </div>
-
     </div>
 
-    <script src="{% static 'core/js/admin.js' %}?v=2.0.5"></script>
+    <script src="{% static 'core/js/admin.js' %}?v=2.1.7"></script>
 </body>
 </html>

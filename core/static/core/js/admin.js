@@ -5,6 +5,7 @@ let lastDevices = [];
 // ── Element references ───────────────────────────────────
 const deviceCountSpan       = document.getElementById('device-count');
 const dashStatusSpan        = document.getElementById('dash-status');
+const statusIcon            = document.getElementById('status-icon');
 const tbody                 = document.getElementById('device-list-tbody');
 const deviceSelect          = document.getElementById('device-select');
 const valAInput             = document.getElementById('calc-val-a');
@@ -16,6 +17,12 @@ const calcResultExpr        = document.getElementById('calc-result-expr');
 const calcResultVal         = document.getElementById('calc-result-val');
 const clearLeaderboardBtn   = document.getElementById('clear-leaderboard-btn');
 const adminLeaderboardTbody = document.getElementById('admin-leaderboard-tbody');
+
+// ── Join Network references ──────────────────────────────
+const joinLinkLabel        = document.getElementById('join-link-label');
+const generateQrBtn        = document.getElementById('generate-qr-btn');
+const qrCodeContainer      = document.getElementById('qr-code-container');
+const qrCodeImg            = document.getElementById('qr-code-img');
 
 // ── Array Task references & variables ─────────────────────
 let activeArrayJob = null;
@@ -111,6 +118,9 @@ function setCalcStatus(text, statusClass) {
 function setDashStatus(text, statusClass) {
     dashStatusSpan.innerText = text;
     dashStatusSpan.className = 'stat-value ' + statusClass;
+    if (statusIcon) {
+        statusIcon.className = 'stat-icon ' + statusClass;
+    }
 }
 
 // ── Device table renderer ────────────────────────────────
@@ -118,9 +128,16 @@ function updateDeviceTable(devices) {
     deviceCountSpan.innerText = devices.length;
     tbody.innerHTML = '';
 
+    const emptyState = document.getElementById('registry-empty-state');
+    const tableContainer = document.getElementById('device-table-container');
+
     if (devices.length === 0) {
-        tbody.innerHTML = '<tr><td class="cell-placeholder">No devices currently connected.</td></tr>';
+        if (emptyState) emptyState.classList.remove('hidden');
+        if (tableContainer) tableContainer.classList.add('hidden');
         return;
+    } else {
+        if (emptyState) emptyState.classList.add('hidden');
+        if (tableContainer) tableContainer.classList.remove('hidden');
     }
 
     devices.forEach(d => {
@@ -184,7 +201,14 @@ function validateArrayRequirements() {
     });
 
     if (requiredCount === 0) {
-        arrayWarning.innerText = 'Error: Please check at least one task to compute.';
+        arrayWarning.innerHTML = `
+            <svg class="warning-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Check at least 1 task</span>
+        `;
         arrayWarning.classList.remove('hidden');
         arrayComputeBtn.disabled = true;
         return;
@@ -192,7 +216,14 @@ function validateArrayRequirements() {
 
     const meetsRequirements = activeDevices.length >= requiredCount;
     if (!meetsRequirements) {
-        arrayWarning.innerText = `Requires at least ${requiredCount} active devices (currently have ${activeDevices.length}).`;
+        arrayWarning.innerHTML = `
+            <svg class="warning-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Requires ${requiredCount} devices (have ${activeDevices.length})</span>
+        `;
         arrayWarning.classList.remove('hidden');
         arrayComputeBtn.disabled = true;
     } else {
@@ -214,7 +245,7 @@ if (arrayMinDevice) {
 function updateDeviceSelect(devices) {
     lastDevices = devices;
     const prev = deviceSelect.value;
-    deviceSelect.innerHTML = '<option value="">-- Select Device --</option>';
+    deviceSelect.innerHTML = '<option value="">Select Device</option>';
 
     const activeDevices = devices.filter(d => d.mac !== 'Pending...' && d.channel_name);
 
@@ -231,7 +262,7 @@ function updateDeviceSelect(devices) {
     if (arrayMinDevice) {
         roleConfig.forEach(cfg => {
             const currentVal = cfg.select.value;
-            cfg.select.innerHTML = '<option value="">-- Select Device --</option>';
+            cfg.select.innerHTML = '<option value="">Select Device</option>';
             activeDevices.forEach(d => {
                 const opt = document.createElement('option');
                 opt.value = d.channel_name;
@@ -519,4 +550,22 @@ if (generateArrayBtn) {
         // Trigger input event to clear any warning states
         arrayInput.dispatchEvent(new Event('input'));
     });
+}
+
+// ── Join Network Card Logic ───────────────────────────────
+if (joinLinkLabel) {
+    const joinUrl = `${window.location.protocol}//${window.location.host}/`;
+    joinLinkLabel.innerText = joinUrl;
+
+    if (generateQrBtn && qrCodeContainer && qrCodeImg) {
+        generateQrBtn.addEventListener('click', () => {
+            if (qrCodeContainer.style.display === 'block') {
+                qrCodeContainer.style.display = 'none';
+            } else {
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(joinUrl)}`;
+                qrCodeImg.src = qrUrl;
+                qrCodeContainer.style.display = 'block';
+            }
+        });
+    }
 }

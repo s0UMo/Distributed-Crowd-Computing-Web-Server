@@ -32,33 +32,60 @@ body {
 
 .admin-header-stats {
     display: flex;
-    gap: 20px;
+    gap: 10px;
     align-items: center;
 }
 .stat-item {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    background: #e5e5e5;
+    border: 1px solid #d5d5d5;
+    color: #333;
+    height: 34px;
+    box-sizing: border-box;
+}
+.stat-item #status-icon {
+    order: -1;
+}
+.stat-value.status-success ~ #status-icon {
+    color: #27ae60 !important;
+}
+.stat-value.status-error ~ #status-icon {
+    color: #e74c3c !important;
+}
+.stat-value.status-pending ~ #status-icon {
+    color: #e67e22 !important;
 }
 .stat-label {
-    font-size: 11px;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: 600;
+    font-size: 13px;
+    color: #555;
+    font-weight: 500;
 }
 .stat-value {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
 }
 
 /* ── Bento Grid ───────────────────────────────────────────── */
 .bento {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 14px;
     max-width: 860px;
     margin: 0 auto;
+    align-items: start;
+}
+
+.bento-column {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
 }
 
 /* ── Card Base ────────────────────────────────────────────── */
@@ -67,6 +94,7 @@ body {
     border: 1px solid #e0e0e0;
     border-radius: 12px;
     padding: 20px;
+    min-width: 0;
 }
 .card-title {
     font-size: 15px;
@@ -77,10 +105,14 @@ body {
 }
 
 /* ── Card Layout ──────────────────────────────────────────── */
-.card-registry          { grid-row: span 3; }
+.card-registry,
 .card-calc,
 .card-placeholder,
-.card-admin-leaderboard { padding: 16px; min-width: 280px; }
+.card-admin-leaderboard { min-width: 280px; }
+
+.card-calc,
+.card-placeholder,
+.card-admin-leaderboard { padding: 16px; }
 
 .card.collapsed         { padding: 12px 16px; }
 
@@ -159,6 +191,10 @@ body {
 .cell-center      { text-align: center; }
 .cell-bold        { font-weight: 600; }
 
+.card-admin-leaderboard {
+    grid-column: 1 / -1;
+}
+
 /* ── Admin Leaderboard Table ──────────────────────────────── */
 .admin-leaderboard-table {
     width: 100%;
@@ -217,6 +253,7 @@ body {
 .icon-btn-verify:hover { background-color: #e8f8f0; color: #219653; }
 .icon-btn-verify:active { background-color: #d1f2e1; }
 .verify-icon { width: 18px; height: 18px; }
+.qr-code-icon { width: 22px; height: 22px; }
 
 /* ── Calculator ───────────────────────────────────────────── */
 .calc-field { margin-bottom: 10px; }
@@ -228,6 +265,44 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.3px;
     margin-bottom: 4px;
+}
+.select-wrapper-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.select-wrapper-with-icon .select-prefix-icon {
+    position: absolute;
+    left: 10px;
+    width: 18px;
+    height: 18px;
+    color: #666;
+    pointer-events: none;
+    transition: opacity 0.15s, color 0.15s;
+}
+.select-wrapper-with-icon .calc-select {
+    padding-left: 36px;
+}
+.select-wrapper-with-icon select:disabled ~ .select-prefix-icon {
+    opacity: 0.5;
+}
+.stat-icon {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+}
+.stat-item:has(.status-success) #status-icon,
+#status-icon.status-success {
+    color: #27ae60 !important;
+}
+.stat-item:has(.status-error) #status-icon,
+#status-icon.status-error {
+    color: #e74c3c !important;
+}
+.stat-item:has(.status-pending) #status-icon,
+#status-icon.status-pending {
+    color: #e67e22 !important;
 }
 .calc-select {
     width: 100%;
@@ -309,8 +384,13 @@ body {
     }
 
     .bento {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
+    }
+
+    .bento-column {
+        gap: 10px;
+        min-width: 0;
     }
 
     .card {
@@ -462,22 +542,24 @@ body {
 .header-nav-link {
     display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #666;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
     background: #fff;
     border: 1px solid #ddd;
-    border-radius: 6px;
+    border-radius: 8px;
     text-decoration: none;
+    height: 34px;
+    box-sizing: border-box;
     transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 .header-nav-link:hover {
     background: #fafafa;
     border-color: #999;
-    color: #1a1a1a;
+    color: #000;
 }
 
 /* ── Metrics Grid (Blockchain Page) ── */
@@ -636,6 +718,71 @@ body {
 }
 .rebuild-btn:active {
     background: #000;
+}
+
+/* ── Join Network QR Code Styles ── */
+.qr-container {
+    display: none;
+    text-align: center;
+    margin: 12px 0;
+}
+.qr-img {
+    background: #fff;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    width: 140px;
+    height: 140px;
+}
+
+/* ── Empty State Styles ── */
+.empty-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+}
+.empty-state-icon {
+    width: 64px;
+    height: 64px;
+    color: #bbb;
+    margin-bottom: 16px;
+}
+.empty-state-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 6px;
+}
+.empty-state-subtitle {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.4;
+}
+
+/* ── Header Warning Badge ── */
+.header-warning-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #e74c3c;
+    background: #fde8e8;
+    border: 1px solid #fcd2d2;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+.warning-badge-icon {
+    width: 13px;
+    height: 13px;
+    color: #e74c3c;
+    stroke-width: 2.5;
+    flex-shrink: 0;
 }
 
 

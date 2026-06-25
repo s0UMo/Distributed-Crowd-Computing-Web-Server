@@ -33,10 +33,18 @@ body {
 /* ── Bento Grid ───────────────────────────────────────────── */
 .bento {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 14px;
     max-width: 860px;
     margin: 0 auto;
+    align-items: start;
+}
+
+.bento-column {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
 }
 
 /* ── Card Base ────────────────────────────────────────────── */
@@ -45,6 +53,7 @@ body {
     border: 1px solid #e0e0e0;
     border-radius: 12px;
     padding: 20px;
+    min-width: 0;
 }
 .card-title {
     font-size: 15px;
@@ -60,21 +69,81 @@ body {
     line-height: 1.4;
 }
 
-/* ── Navbar Toggle & Info Card ───────────────────────────── */
-.nav-toggle-wrapper {
+/* ── Client Header Stats ────────────────────────────────── */
+.client-header-stats {
     display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.contribution-toggle-wrapper {
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+    height: 34px;
+    box-sizing: border-box;
 }
-.nav-toggle-label {
-    font-size: 12px;
-    color: #666;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+.mobile-tabs {
+    display: none;
+}
+.mobile-tab-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
     font-weight: 600;
+    border-radius: 8px;
+    background: #e5e5e5;
+    border: 1px solid #d5d5d5;
+    color: #333;
+    height: 34px;
+    box-sizing: border-box;
 }
+.stat-item #status-icon {
+    order: -1;
+}
+.stat-value.status-connected ~ #status-icon,
+#status-icon.status-connected {
+    color: #27ae60 !important;
+    fill: #27ae60 !important;
+}
+.stat-value.status-disconnected ~ #status-icon,
+#status-icon.status-disconnected {
+    color: #e74c3c !important;
+    fill: #e74c3c !important;
+}
+.stat-value.status-connecting ~ #status-icon,
+#status-icon.status-connecting {
+    color: #e67e22 !important;
+    fill: #e67e22 !important;
+}
+.stat-label {
+    font-size: 13px;
+    color: #555;
+    font-weight: 500;
+}
+.stat-value {
+    font-size: 13px;
+    font-weight: 700;
+}
+.stat-icon {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+}
+
+/* ── Info Card ───────────────────────────────────────────── */
 .card-info {
-    grid-column: span 3;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -99,6 +168,26 @@ body {
 }
 
 /* ── Status Colors ────────────────────────────────────────── */
+.status-icon {
+    width: 18px;
+    height: 18px;
+    transition: color 0.15s;
+}
+.info-item:has(.status-connected) #status-icon,
+#status-icon.status-connected {
+    color: #27ae60 !important;
+    fill: #27ae60 !important;
+}
+.info-item:has(.status-disconnected) #status-icon,
+#status-icon.status-disconnected {
+    color: #e74c3c !important;
+    fill: #e74c3c !important;
+}
+.info-item:has(.status-connecting) #status-icon,
+#status-icon.status-connecting {
+    color: #e67e22 !important;
+    fill: #e67e22 !important;
+}
 .status-connected    { color: #27ae60; font-weight: 700; }
 .status-disconnected { color: #e74c3c; font-weight: 700; }
 .status-connecting   { color: #e67e22; font-weight: 700; }
@@ -138,7 +227,6 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 
 /* ── Agreement Section ────────────────────────────────────── */
 .card-agreement {
-    grid-column: span 3;
     display: flex;
     flex-direction: column;
 }
@@ -172,37 +260,9 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 .accept-btn:active   { background: #000; }
 .accept-btn:disabled { background: #ccc; cursor: not-allowed; }
 
-/* ── Tab Controls ─────────────────────────────────────────── */
-.tab-container {
-    grid-column: span 3;
-    display: flex;
-    background: #e0e0e0;
-    padding: 4px;
-    border-radius: 10px;
-}
-.tab-btn {
-    flex: 1;
-    border: none;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 8px;
-    background: transparent;
-    color: #666;
-    transition: all 0.15s ease;
-}
-.tab-btn.active {
-    background: #fff;
-    color: #000;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-.tab-btn.inactive:hover { color: #333; }
-
-/* ── Leaderboard Section ──────────────────────────────────── */
 .card-leaderboard {
-    grid-column: span 3;
     min-width: 0;
+    grid-column: 1 / -1;
 }
 .table-scroll {
     overflow-x: auto;
@@ -243,7 +303,7 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 .credit-positive  { color: #27ae60; font-weight: 700; }
 
 /* ── Computation Log ──────────────────────────────────────── */
-.card-log { grid-column: span 3; }
+.card-log { min-width: 0; }
 .task-log-list {
     list-style-type: none;
     font-family: 'SF Mono', 'Fira Code', monospace;
@@ -276,10 +336,17 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 @media (max-width: 600px) {
     body { padding: 0 10px 10px 10px; }
 
-    .bento { grid-template-columns: minmax(0, 1fr); }
+    .bento {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
 
-    .card-agreement, .tab-container, .card-leaderboard, .card-log, .card-info {
-        grid-column: span 1;
+    .bento-column {
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .card-agreement, .card-leaderboard, .card-log, .card-info {
         min-width: 0;
     }
     .card-info {
@@ -289,16 +356,79 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
     }
 
     .header {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 14px;
         padding-top: 10px;
+    }
+    .header h1 { font-size: 18px; }
+    .client-header-stats {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* Mobile tabs switcher (Segmented control style) */
+    .mobile-tabs {
+        display: flex;
+        width: 100%;
+        background: #e4e4e7;
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 0;
+        box-sizing: border-box;
+        border: none;
+    }
+    .mobile-tab-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: transparent;
+        border: none;
+        outline: none;
+        box-shadow: none;
+        -webkit-appearance: none;
+        appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #71717a;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        line-height: 1.25;
+        min-height: 44px;
+    }
+    .mobile-tab-btn:focus,
+    .mobile-tab-btn:active,
+    .mobile-tab-btn:focus-visible {
+        outline: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .mobile-tab-btn.active {
+        background: #ffffff !important;
+        color: #18181b !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
+    }
+    .mobile-tab-btn.active:focus,
+    .mobile-tab-btn.active:active {
+        outline: none !important;
+        border: none !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
+        background: #ffffff !important;
+    }
+
+    .mobile-hidden {
+        display: none !important;
     }
 
     /* Touch targets */
-    .tab-btn    { padding: 13px 16px; }
     .accept-btn { padding: 14px; }
 
     .switch::after {
