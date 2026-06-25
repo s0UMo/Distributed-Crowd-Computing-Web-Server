@@ -12,6 +12,8 @@ const valBInput             = document.getElementById('calc-val-b');
 const opSelect              = document.getElementById('calc-op');
 const computeBtn            = document.getElementById('compute-btn');
 const calcStatus            = document.getElementById('calc-status');
+const calcResultExpr        = document.getElementById('calc-result-expr');
+const calcResultVal         = document.getElementById('calc-result-val');
 const clearLeaderboardBtn   = document.getElementById('clear-leaderboard-btn');
 const adminLeaderboardTbody = document.getElementById('admin-leaderboard-tbody');
 
@@ -253,15 +255,27 @@ computeBtn.addEventListener('click', () => {
 
     if (!target) {
         setCalcStatus('Error: Please select a device first.', 'status-error');
+        if (calcResultExpr) calcResultExpr.innerText = '-';
+        if (calcResultVal) calcResultVal.innerText = '-';
         return;
     }
     if (valA === '' || valB === '') {
         setCalcStatus('Error: Please enter both operands.', 'status-error');
+        if (calcResultExpr) calcResultExpr.innerText = '-';
+        if (calcResultVal) calcResultVal.innerText = '-';
         return;
     }
 
     pendingCalc = `${valA} ${op} ${valB}`;
     setCalcStatus(`Sending task [${pendingCalc}] to device...`, 'status-pending');
+    if (calcResultExpr) {
+        calcResultExpr.innerText = pendingCalc;
+        calcResultExpr.className = 'result-value';
+    }
+    if (calcResultVal) {
+        calcResultVal.innerText = '-';
+        calcResultVal.className = 'result-value';
+    }
 
     if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({
@@ -271,6 +285,10 @@ computeBtn.addEventListener('click', () => {
         }));
     } else {
         setCalcStatus('Error: Dashboard is not connected to server.', 'status-error');
+        if (calcResultVal) {
+            calcResultVal.innerText = 'Error';
+            calcResultVal.className = 'result-value status-error';
+        }
     }
 });
 
@@ -324,8 +342,19 @@ function connectDashboard() {
                 } else {
                     if (data.error) {
                         setCalcStatus(`Error from [${data.client_mac}]: ${data.error}`, 'status-error');
+                        if (calcResultVal) {
+                            calcResultVal.innerText = 'Error';
+                            calcResultVal.className = 'result-value status-error';
+                        }
                     } else {
-                        setCalcStatus(`Device [${data.client_mac}] computed: ${pendingCalc || ''} = ${data.result}`, 'status-success');
+                        setCalcStatus(`Device [${data.client_mac}] computed successfully!`, 'status-success');
+                        if (calcResultExpr) {
+                            calcResultExpr.innerText = pendingCalc || `${data.valA} ${data.operator} ${data.valB}`;
+                        }
+                        if (calcResultVal) {
+                            calcResultVal.innerText = data.result;
+                            calcResultVal.className = 'result-value status-success';
+                        }
                     }
                 }
             }
