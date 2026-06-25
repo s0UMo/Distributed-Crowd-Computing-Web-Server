@@ -192,7 +192,6 @@ body {
 .cell-bold        { font-weight: 600; }
 
 .card-admin-leaderboard {
-    grid-column: 1 / -1;
 }
 
 /* ── Admin Leaderboard Table ──────────────────────────────── */
