@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Distributed Crowd Computing Client</title>
-    <link rel="stylesheet" href="{% static 'core/css/client.css' %}?v=2.1.8">
+    <link rel="stylesheet" href="{% static 'core/css/client.css' %}?v=2.1.12">
 </head>
 <body>
 
@@ -35,8 +35,6 @@
 
     <!-- Bento Grid -->
     <div class="bento">
-        <!-- Left Column -->
-        <div class="bento-column">
         <div id="merged-info-card" class="card card-info hidden">
             <div class="info-item">
                 <span class="info-label">Device MAC:</span>
@@ -65,19 +63,27 @@ USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
             <button id="start-btn" class="accept-btn">Accept & Start Contributing</button>
         </div>
 
-        </div>
-
-        <!-- Mobile Tab Switcher (Only visible on mobile) -->
+        <!-- Tab Switcher -->
         <div id="mobile-tab-container" class="mobile-tabs hidden">
             <button id="mobile-tab-leaderboard" class="mobile-tab-btn active">Leaderboard</button>
             <button id="mobile-tab-log" class="mobile-tab-btn">Recent Contributions</button>
         </div>
 
-        <!-- Recent Contributions (Direct child of bento grid) -->
+        <!-- Recent Contributions -->
         <div id="task-log-section" class="card card-log hidden">
             <h2 class="card-title">Recent Contributions</h2>
-            <ul id="task-log-list" class="task-log-list">
-                <li class="task-log-placeholder">No computations received yet.</li>
+            
+            <!-- Empty State Placeholder -->
+            <div id="task-log-empty-state" class="empty-state-box">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 20c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2h-2a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1H5c-1.103 0-2 .897-2 2v15zM5 5h2v2h10V5h2v15H5V5z"/>
+                    <path d="M14.292 10.295 12 12.587l-2.292-2.292-1.414 1.414 2.292 2.292-2.292 2.292 1.414 1.414L12 15.415l2.292 2.292 1.414-1.414-2.292-2.292 2.292-2.292z"/>
+                </svg>
+                <div class="empty-state-title">No computations received yet</div>
+                <div class="empty-state-subtitle">Your device is ready. Waiting for tasks from the admin dashboard...</div>
+            </div>
+
+            <ul id="task-log-list" class="task-log-list hidden">
             </ul>
         </div>
 
@@ -85,27 +91,100 @@ USER AGREEMENT FOR DISTRIBUTED CROWD COMPUTING
         <div id="leaderboard-section" class="card card-leaderboard hidden">
             <h2 class="card-title">Leaderboard</h2>
             <p class="card-desc">Active and historical contributors based on total credit accumulated:</p>
-            <div class="table-scroll">
+            <!-- Empty State Placeholder (when leaderboard is empty) -->
+            <div id="client-leaderboard-empty-state" class="empty-state-box">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 21H9V12.6C9 12.2686 9.26863 12 9.6 12H14.4C14.7314 12 15 12.2686 15 12.6V21Z"/>
+                    <path d="M20.4 21H15V18.1C15 17.7686 15.2686 17.5 15.6 17.5H20.4C20.7314 17.5 21 17.7686 21 18.1V20.4C21 20.7314 20.7314 21 20.4 21Z"/>
+                    <path d="M9 21V16.1C9 15.7686 8.73137 15.5 8.4 15.5H3.6C3.26863 15.5 3 15.7686 3 16.1V20.4C3 20.7314 3.26863 21 3.6 21H9Z"/>
+                    <path d="M10.8056 5.11325L11.7147 3.1856C11.8314 2.93813 12.1686 2.93813 12.2853 3.1856L13.1944 5.11325L15.2275 5.42427C15.4884 5.46418 15.5923 5.79977 15.4035 5.99229L13.9326 7.4917L14.2797 9.60999C14.3243 9.88202 14.0515 10.0895 13.8181 9.96099L12 8.96031L10.1819 9.96099C9.94851 10.0895 9.67568 9.88202 9.72026 9.60999L10.0674 7.4917L8.59651 5.99229C8.40766 5.79977 8.51163 5.46418 8.77248 5.42427L10.8056 5.11325Z"/>
+                </svg>
+                <div class="empty-state-title">No active rankings yet</div>
+                <div class="empty-state-subtitle">Rankings will appear once contributors start earning credits.</div>
+            </div>
+
+            <div class="table-scroll hidden" id="client-leaderboard-table-container">
                 <table class="leaderboard-table">
                     <thead>
                         <tr>
-                            <th class="cell-center" style="width: 70px;">Rank</th>
-                            <th>Device (MAC \ IP)</th>
-                            <th>Last Task</th>
-                            <th class="cell-right">Time (ms)</th>
-                            <th class="cell-right">Credit</th>
-                            <th class="cell-right">Total Credit</th>
+                            <th class="cell-center" style="width: 90px;">
+                                <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;">
+                                    <svg class="table-header-icon" title="Rank" viewBox="0 0 476.473 476.474" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                        <g>
+                                            <g>
+                                                <path d="M463.468,227.853c-40.177-1.468-80.359-1.686-120.557-1.717c-0.492-43.122,0.635-70.609,0.122-113.731c3.448-7.695-0.284-18.88-11.294-18.88c-53.537,0-122.828,3.951-176.335,1.915c-2.323-0.635-4.857-0.666-7.289-0.094c-8.311,0.541-11.878,8.092-10.672,14.944c-1.828,25.624-1.823,51.295-2.214,76.967c-36.467,0.614-83.337,0.729-119.81,0.733c-5.512,0-9.179,2.829-11.065,6.604c-2.194,2.084-3.661,5.06-3.671,8.996c-0.099,51.455-1.473,108.105-0.025,159.555c-1.686,7.374,2.343,16.301,12.157,16.372c149.75,1.056,300.085,5.981,449.79,1.731c7.881-0.224,12.009-6.114,12.472-12.232c0.857-1.682,1.396-3.646,1.396-5.967V243.452c0-1.417-0.239-2.666-0.584-3.845C475.213,233.702,471.095,228.134,463.468,227.853z M450.468,355.508c-141.143,3.544-282.803-0.65-423.988-1.858c-0.972-44.823-0.094-94.852,0.13-139.686c36.427-0.015,83.246-0.109,119.665-0.843c1.368-0.025,2.579-0.282,3.722-0.619c5.68-0.874,10.832-4.997,11.009-12.38c0.625-26.157,0.452-52.326,1.795-78.45c46.169,1.295,108.059-1.482,154.264-2.034c0.34,44.453-0.898,73.278-0.061,117.746c0.025,1.32,0.259,2.498,0.573,3.615c0.736,5.81,4.854,11.116,12.426,11.116c40.162,0,80.313,0.146,120.465,1.36V355.508z"/>
+                                                <path d="M243.48,134.334c-0.825,0.165-1.633,0.457-2.344,0.987c-7.81,5.819-15.861,11.314-23.244,17.685c-7.627,6.583,3.453,17.564,11.029,11.029c3.187-2.75,6.52-5.299,9.899-7.795c-0.229,18.382-0.63,36.762-0.681,55.145c-0.025,10.062,15.577,10.057,15.603,0c0.061-23.404,0.802-46.794,0.868-70.198C254.625,134.672,248.101,132.404,243.48,134.334z"/>
+                                                <path d="M112.476,285.919c-4.804,0-9.6,0.051-14.394,0.157c8.163-8.282,14.254-18.448,15.138-29.854c1.991-25.755-32.042-21.235-47.017-16.818c-9.625,2.834-5.527,17.891,4.148,15.041c5.33-1.574,29.597-9.343,27.025,3.413c-2.709,13.426-16.547,23.998-27.835,29.995c-2.471,1.311-3.61,3.296-3.829,5.383c-1.678,4.783,0.584,10.761,6.896,10.019c13.253-1.548,26.535-1.731,39.867-1.731C122.538,301.519,122.538,285.919,112.476,285.919z"/>
+                                                <path d="M373.319,288.661c5.397-1.138,10.785-2.097,16.274-2.574c2.691-0.239,5.81-0.29,8.293-0.076c-1.849,2.473-4.276,4.672-6.617,6.692c-1.533,0.178-3.017,0.873-4.296,2.234c-2.706,2.904-3.188,8.663,0,11.477c4.611,4.082,9.217,8.43,12.294,13.989c0.264,0.493,0.503,0.99,0.736,1.498c0.041,0.122,0.066,0.214,0.173,0.519c0.046,0.162,0.081,0.335,0.122,0.502c-0.082,0.021-0.117,0.031-0.152,0.041c-0.285,0.021-0.569,0.051-0.858,0.056c-2.311,0.112-3.428-0.203-5.946-0.889c-6.586-1.787-12.578-5.57-18.215-9.526c-8.19-5.753-15.768,8.303-7.638,14.016c11.004,7.733,31.316,19.565,43.646,8.201c10.456-9.644,1.818-23.704-6.683-33.139c8.079-8.161,16.188-20.125,4.769-28.854c-4.397-3.356-11.167-3.301-16.296-3.164c-7.916,0.214-15.873,1.722-23.627,3.357C359.725,275.032,363.788,290.672,373.319,288.661z"/>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <span>Rank</span>
+                                </div>
+                            </th>
+                            <th>
+                                <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg class="table-header-icon" title="Device (MAC \ IP)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M5 9C5 7.11438 5 6.17157 5.58579 5.58579C6.17157 5 7.11438 5 9 5H12H15C16.8856 5 17.8284 5 18.4142 5.58579C19 6.17157 19 7.11438 19 9V12V15C19 16.8856 19 17.8284 18.4142 18.4142C17.8284 19 16.8856 19 15 19H12H9C7.11438 19 6.17157 19 5.58579 18.4142C5 17.8284 5 16.8856 5 15V12V9Z" stroke-linejoin="round"/>
+                                        <path d="M9 12C9 11.0681 9 10.6022 9.15224 10.2346C9.35523 9.74458 9.74458 9.35523 10.2346 9.15224C10.6022 9 11.0681 9 12 9V9V9C12.9319 9 13.3978 9 13.7654 9.15224C14.2554 9.35523 14.6448 9.74458 14.8478 10.2346C15 10.6022 15 11.0681 15 12V12V12C15 12.9319 15 13.3978 14.8478 13.7654C14.6448 14.2554 14.2554 14.6448 13.7654 14.8478C13.3978 15 12.9319 15 12 15V15V15C11.0681 15 10.6022 15 10.2346 14.8478C9.74458 14.6448 9.35523 14.2554 9.15224 13.7654C9 13.3978 9 12.9319 9 12V12V12Z" stroke-linejoin="round"/>
+                                        <path d="M8 5L8 3" stroke-linecap="round"/>
+                                        <path d="M8 21L8 19" stroke-linecap="round"/>
+                                        <path d="M21 16L19 16" stroke-linecap="round"/>
+                                        <path d="M5 16L3 16" stroke-linecap="round"/>
+                                        <path d="M16 5L16 3" stroke-linecap="round"/>
+                                        <path d="M16 21L16 19" stroke-linecap="round"/>
+                                        <path d="M21 8L19 8" stroke-linecap="round"/>
+                                        <path d="M5 8L3 8" stroke-linecap="round"/>
+                                    </svg>
+                                    <span>Device (MAC \ IP)</span>
+                                </div>
+                            </th>
+                            <th>
+                                <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg class="table-header-icon" title="Last Task" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" d="M4,4 L9,4 C9.55228,4 10,3.55228 10,3 C10,2.44772 9.55228,2 9,2 L4,2 C2.89543,2 2,2.89543 2,4 L2,12 C2,13.1046 2.89543,14 4,14 L12,14 C13.1046,14 14,13.1046 14,12 L14,10 C14,9.44771 13.5523,9 13,9 C12.4477,9 12,9.44771 12,10 L12,12 L4,12 L4,4 Z M15.2071,2.29289 C14.8166,1.90237 14.1834,1.90237 13.7929,2.29289 L8.5,7.58579 L7.70711,6.79289 C7.31658,6.40237 6.68342,6.40237 6.29289,6.79289 C5.90237,7.18342 5.90237,7.81658 6.29289,8.20711 L7.79289,9.70711 C7.98043,9.89464 8.23478,10 8.5,10 C8.76522,10 9.01957,9.89464 9.20711,9.70711 L15.2071,3.70711 C15.5976,3.31658 15.5976,2.68342 15.2071,2.29289 Z"/>
+                                    </svg>
+                                    <span>Last Task</span>
+                                </div>
+                            </th>
+                            <th class="cell-right">
+                                <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%;">
+                                    <svg class="table-header-icon" title="Time (ms)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M3 5.5L5 3.5M21 5.5L19 3.5M9 12.5L11 14.5L15 10.5M20 12.5C20 16.9183 16.4183 20.5 12 20.5C7.58172 20.5 4 16.9183 4 12.5C4 8.08172 7.58172 4.5 12 4.5C16.4183 4.5 20 8.08172 20 12.5Z"/>
+                                    </svg>
+                                    <span>Time (ms)</span>
+                                </div>
+                            </th>
+                            <th class="cell-right">
+                                <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%;">
+                                    <svg class="table-header-icon" title="Credit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/>
+                                        <path d="M15 6h1v4"/>
+                                        <path d="m6.134 14.768.866-.5 2 3.464"/>
+                                        <circle cx="16" cy="8" r="6"/>
+                                    </svg>
+                                    <span>Credit</span>
+                                </div>
+                            </th>
+                            <th class="cell-right">
+                                <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%;">
+                                    <svg class="table-header-icon" title="Total Credit" viewBox="0 0 433.886 433.886" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                        <g>
+                                            <path d="M310.327,241.298c0,5.523,4.477,10,10,10s10-4.477,10-10c0-20.845-14.561-38.342-34.043-42.884v-6.932c0-5.523-4.477-10-10-10s-10,4.477-10,10v6.932c-19.482,4.542-34.043,22.039-34.043,42.884s14.561,38.342,34.043,42.884v47.058c-8.278-3.802-14.043-12.166-14.043-21.856c0-5.523-4.477-10-10-10s-10,4.477-10,10c0,20.845,14.561,38.342,34.043,42.884v6.932c0,5.523,4.477,10,10,10s10-4.477,10-10v-6.932c19.482-4.542,34.043-22.039,34.043-42.884c0-20.845-14.561-38.342-34.043-42.884v-47.058C304.562,223.245,310.327,231.608,310.327,241.298z M262.241,241.298c0-9.69,5.765-18.053,14.043-21.856v43.712C268.007,259.352,262.241,250.988,262.241,241.298z M310.327,309.385c0,9.69-5.765,18.053-14.043,21.856v-43.712C304.562,291.331,310.327,299.694,310.327,309.385z"/>
+                                            <path d="M294.257,127.956V25.943c0-8.284-6.716-15-15-15H15c-8.284,0-15,6.716-15,15v382c0,8.284,6.716,15,15,15h264.257c0.582,0,1.154-0.041,1.719-0.106c1.763,0.063,3.531,0.106,5.309,0.106c81.388,0,147.602-66.214,147.602-147.602C433.886,196.628,371.952,132.112,294.257,127.956z M138.769,270.519H30v-43.576h116.841C142.064,240.667,139.26,255.305,138.769,270.519z M30,290.519h109.458c1.574,15.338,5.514,29.984,11.436,43.576H30V290.519z M155.519,206.943H30v-43.576h160.226C176.08,175.52,164.26,190.3,155.519,206.943z M220.237,143.367H30V99.792h234.257v29.592C248.656,131.728,233.85,136.527,220.237,143.367z M264.257,40.943v38.849H30V40.943H264.257z M30,392.943v-38.849h131.502c9.492,14.986,21.605,28.15,35.693,38.849H30z M286.284,392.943c-64.846,0-117.602-52.756-117.602-117.602s52.756-117.602,117.602-117.602s117.602,52.756,117.602,117.602S351.13,392.943,286.284,392.943z"/>
+                                        </g>
+                                    </svg>
+                                    <span>Total Credit</span>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
                     <tbody id="leaderboard-tbody">
-                        <tr>
-                            <td colspan="6" class="cell-placeholder">Waiting for leaderboard updates...</td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-    <script src="{% static 'core/js/client.js' %}?v=2.1.2"></script>
+    <script src="{% static 'core/js/client.js' %}?v=2.1.6"></script>
 </body>
 </html>

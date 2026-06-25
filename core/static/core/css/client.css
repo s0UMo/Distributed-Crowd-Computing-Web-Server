@@ -32,12 +32,11 @@ body {
 
 /* ── Bento Grid ───────────────────────────────────────────── */
 .bento {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 14px;
     max-width: 860px;
     margin: 0 auto;
-    align-items: start;
 }
 
 .bento-column {
@@ -83,10 +82,22 @@ body {
     box-sizing: border-box;
 }
 .mobile-tabs {
-    display: none;
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    background: #e4e4e7;
+    border-radius: 12px;
+    padding: 4px;
+    box-sizing: border-box;
+    border: none;
 }
 .mobile-tab-btn {
-    display: none;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     background: transparent;
     border: none;
     outline: none;
@@ -94,6 +105,38 @@ body {
     -webkit-appearance: none;
     appearance: none;
     -webkit-tap-highlight-color: transparent;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #71717a;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    line-height: 1.25;
+    min-height: 44px;
+}
+.mobile-tab-btn:focus,
+.mobile-tab-btn:active,
+.mobile-tab-btn:focus-visible {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+.mobile-tab-btn.active {
+    background: #ffffff !important;
+    color: #18181b !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
+}
+.mobile-tab-btn.active:focus,
+.mobile-tab-btn.active:active {
+    outline: none !important;
+    border: none !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
+    background: #ffffff !important;
+}
+
+.mobile-hidden {
+    display: none !important;
 }
 .stat-item {
     display: inline-flex;
@@ -292,9 +335,29 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
 .leaderboard-table td { border-bottom: 1px solid #f0f0f0; }
 .leaderboard-table tr:last-child td { border-bottom: none; }
 
+/* ── Trophy Icons ── */
+.trophy-icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.trophy-gold {
+    color: #ffd700;
+    filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.3));
+}
+.trophy-silver {
+    color: #c0c0c0;
+    filter: drop-shadow(0 0 2px rgba(192, 192, 192, 0.3));
+}
+.trophy-bronze {
+    color: #cd7f32;
+    filter: drop-shadow(0 0 2px rgba(205, 127, 50, 0.3));
+}
+
 /* ── Shared Cell Styles ───────────────────────────────────── */
-.cell-right       { text-align: right; }
-.cell-center      { text-align: center; }
+.cell-right       { text-align: right !important; }
+.cell-center      { text-align: center !important; }
 .cell-mono        { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
 .cell-bold        { font-weight: 600; }
 .cell-placeholder { text-align: center; color: #aaa; font-style: italic; padding: 24px; }
@@ -337,13 +400,7 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
     body { padding: 0 10px 10px 10px; }
 
     .bento {
-        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
-    }
-
-    .bento-column {
-        gap: 10px;
-        min-width: 0;
     }
 
     .card-agreement, .card-leaderboard, .card-log, .card-info {
@@ -368,64 +425,6 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 8px;
-    }
-
-    /* Mobile tabs switcher (Segmented control style) */
-    .mobile-tabs {
-        display: flex;
-        width: 100%;
-        background: #e4e4e7;
-        border-radius: 12px;
-        padding: 4px;
-        margin-bottom: 0;
-        box-sizing: border-box;
-        border: none;
-    }
-    .mobile-tab-btn {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        background: transparent;
-        border: none;
-        outline: none;
-        box-shadow: none;
-        -webkit-appearance: none;
-        appearance: none;
-        -webkit-tap-highlight-color: transparent;
-        padding: 8px 12px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #71717a;
-        cursor: pointer;
-        border-radius: 8px;
-        transition: all 0.2s ease;
-        line-height: 1.25;
-        min-height: 44px;
-    }
-    .mobile-tab-btn:focus,
-    .mobile-tab-btn:active,
-    .mobile-tab-btn:focus-visible {
-        outline: none !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-    .mobile-tab-btn.active {
-        background: #ffffff !important;
-        color: #18181b !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
-    }
-    .mobile-tab-btn.active:focus,
-    .mobile-tab-btn.active:active {
-        outline: none !important;
-        border: none !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06) !important;
-        background: #ffffff !important;
-    }
-
-    .mobile-hidden {
-        display: none !important;
     }
 
     /* Touch targets */
@@ -475,4 +474,38 @@ input:disabled + .slider { background-color: #e9ecef; opacity: 0.5; cursor: not-
     outline: none;
 }
 .nickname-input::placeholder { color: #aaa; }
+
+/* ── Empty State Styles ── */
+.empty-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+}
+.empty-state-icon {
+    width: 64px;
+    height: 64px;
+    color: #bbb;
+    margin-bottom: 16px;
+}
+.empty-state-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 6px;
+}
+.empty-state-subtitle {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.4;
+}
+
+.table-header-icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    display: inline-block;
+}
 

@@ -187,9 +187,10 @@ body {
 /* ── Shared Cell Styles ───────────────────────────────────── */
 .cell-mono        { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
 .cell-placeholder { text-align: center; color: #aaa; font-style: italic; padding: 24px; }
-.cell-right       { text-align: right; }
-.cell-center      { text-align: center; }
+.cell-right       { text-align: right !important; }
+.cell-center      { text-align: center !important; }
 .cell-bold        { font-weight: 600; }
+
 
 .card-admin-leaderboard {
 }
@@ -218,6 +219,26 @@ body {
 }
 .admin-leaderboard-table tr:last-child td {
     border-bottom: none;
+}
+
+/* ── Trophy Icons ── */
+.trophy-icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.trophy-gold {
+    color: #ffd700;
+    filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.3));
+}
+.trophy-silver {
+    color: #c0c0c0;
+    filter: drop-shadow(0 0 2px rgba(192, 192, 192, 0.3));
+}
+.trophy-bronze {
+    color: #cd7f32;
+    filter: drop-shadow(0 0 2px rgba(205, 127, 50, 0.3));
 }
 
 /* ── Icon Button ──────────────────────────────────────────── */
@@ -782,6 +803,13 @@ body {
     color: #e74c3c;
     stroke-width: 2.5;
     flex-shrink: 0;
+}
+
+.table-header-icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    display: inline-block;
 }
 
 
