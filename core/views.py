@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.db.models import Sum
 from django.views.decorators.http import require_POST
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 from .consumers import connected_clients
 from .models import RewardBlock, DeviceStats
 
@@ -123,5 +125,14 @@ def rebuild_chain_view(request):
         )
 
         prev_hash = block.current_hash
+
+    channel_layer = get_channel_layer()
+    if channel_layer:
+        async_to_sync(channel_layer.group_send)(
+            'blockchain_updates',
+            {
+                'type': 'blockchain.reload'
+            }
+        )
 
     return redirect('blockchain_ledger')

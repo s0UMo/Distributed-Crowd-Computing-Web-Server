@@ -118,6 +118,13 @@ class ClientConsumer(AsyncWebsocketConsumer):
                 client['last_duration'] = duration_str
                 client['last_credit'] = credit
 
+                # Broadcast blockchain update
+                update_data = await self._get_blockchain_update_data()
+                await self.channel_layer.group_send('blockchain_updates', {
+                    'type': 'blockchain.update',
+                    'data': update_data
+                })
+
         if admin_channel:
             event_data = {
                 'type': 'task_result_event',
@@ -222,6 +229,72 @@ class ClientConsumer(AsyncWebsocketConsumer):
             return None
 
     @database_sync_to_async
+    def _get_blockchain_update_data(self):
+        blocks_qs = RewardBlock.objects.order_by('id')
+        blocks_list = list(blocks_qs)
+        
+        is_secure = True
+        tampered_block_id = None
+        prev_calculated_hash = "0"
+        
+        for block in blocks_list:
+            generated = block.generate_hash()
+            block.self_hash_valid = (block.current_hash == generated)
+            block.link_valid = (block.previous_hash == prev_calculated_hash)
+            block.is_secure = block.self_hash_valid and block.link_valid
+            
+            block.calculated_hash = generated
+            block.calculated_hash_prev = prev_calculated_hash
+            
+            if not block.is_secure:
+                is_secure = False
+                if tampered_block_id is None:
+                    tampered_block_id = block.id
+                    
+            prev_calculated_hash = generated
+            
+        total_blocks = len(blocks_list)
+        total_rewards = sum(b.reward for b in blocks_list)
+        
+        device_nicknames = {d.mac: d.nickname for d in DeviceStats.objects.exclude(nickname='')}
+        
+        if not blocks_list:
+            return {
+                'total_blocks': 0,
+                'total_rewards': 0,
+                'is_secure': True,
+                'tampered_block_id': None,
+                'latest_block': None
+            }
+            
+        latest = blocks_list[-1]
+        nickname = device_nicknames.get(latest.device_mac, "")
+        
+        from django.utils.timezone import localtime
+        timestamp_str = localtime(latest.timestamp).strftime('%Y-%m-%d %H:%M:%S')
+        
+        return {
+            'total_blocks': total_blocks,
+            'total_rewards': total_rewards,
+            'is_secure': is_secure,
+            'tampered_block_id': tampered_block_id,
+            'latest_block': {
+                'id': latest.id,
+                'timestamp': timestamp_str,
+                'device_mac': latest.device_mac,
+                'nickname': nickname,
+                'reward': latest.reward,
+                'previous_hash': latest.previous_hash,
+                'current_hash': latest.current_hash,
+                'self_hash_valid': latest.self_hash_valid,
+                'link_valid': latest.link_valid,
+                'calculated_hash': latest.calculated_hash,
+                'calculated_hash_prev': latest.calculated_hash_prev,
+                'is_secure': latest.is_secure
+            }
+        }
+
+    @database_sync_to_async
     def _update_device_status(self, mac, status):
         DeviceStats.objects.filter(mac=mac).update(status=status)
 
@@ -322,6 +395,9 @@ class AdminConsumer(AsyncWebsocketConsumer):
             'type': 'client.update_leaderboard',
             'leaderboard': [],
         })
+        await self.channel_layer.group_send('blockchain_updates', {
+            'type': 'blockchain.clear',
+        })
 
     # ── Channel layer event handlers ──────────────────────────
 
@@ -390,3 +466,33 @@ class AdminConsumer(AsyncWebsocketConsumer):
                 'mac', 'ip', 'nickname', 'last_task', 'last_duration', 'last_credit', 'credits', 'status'
             ).order_by('-credits')
         )
+
+
+class BlockchainConsumer(AsyncWebsocketConsumer):
+    """Handles WebSocket connections from the cryptographic ledger page."""
+
+    async def connect(self):
+        await self.channel_layer.group_add('blockchain_updates', self.channel_name)
+        await self.accept()
+
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard('blockchain_updates', self.channel_name)
+
+    async def blockchain_update(self, event):
+        """Send a block update to the ledger page."""
+        await self.send(text_data=json.dumps({
+            'type': 'blockchain_update',
+            'data': event['data']
+        }))
+
+    async def blockchain_clear(self, event):
+        """Send a clear chain notification to the ledger page."""
+        await self.send(text_data=json.dumps({
+            'type': 'blockchain_clear'
+        }))
+
+    async def blockchain_reload(self, event):
+        """Send a reload notification to the ledger page."""
+        await self.send(text_data=json.dumps({
+            'type': 'blockchain_reload'
+        }))

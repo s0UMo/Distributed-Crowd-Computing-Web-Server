@@ -1,0 +1,19 @@
+# Cache directories
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local configuration & environments
+.env
+venv/
+.venv/
+env/
+
+# Databases
+db.sqlite3
+db.sqlite3-journal
+
+# Agent files & plugins
+.agents/
+skills-lock.json
