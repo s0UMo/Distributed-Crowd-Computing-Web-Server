@@ -17,3 +17,6 @@ db.sqlite3-journal
 # Agent files & plugins
 .agents/
 skills-lock.json
+
+# SSL Certificates
+*.pem

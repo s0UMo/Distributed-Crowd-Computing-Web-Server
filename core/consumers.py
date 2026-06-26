@@ -1,4 +1,10 @@
 import json
+import sys
+from django.conf import settings
+sys.path.append(str(settings.BASE_DIR / 'enc'))
+import ecdh_helper
+import dnaxorenc
+
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from .models import DeviceStats, RewardBlock
@@ -60,6 +66,22 @@ class ClientConsumer(AsyncWebsocketConsumer):
                 await self._handle_register(data)
             elif msg_type == 'task_result':
                 await self._handle_task_result(data)
+            elif msg_type == 'encrypted_task_result':
+                client = connected_clients.get(self.channel_name, {})
+                shared_password = client.get('shared_password')
+                if shared_password:
+                    try:
+                        encrypted_dna = data.get('encrypted_data', '')
+                        decrypted_bytes = dnaxorenc.mode2_decrypt(encrypted_dna, shared_password)
+                        decrypted_str = decrypted_bytes.decode('utf-8')
+                        decrypted_data = json.loads(decrypted_str)
+                        
+                        decrypted_data['admin_channel'] = data.get('admin_channel')
+                        await self._handle_task_result(decrypted_data)
+                    except Exception as dec_err:
+                        print(f"Decryption error for task result: {dec_err}")
+                else:
+                    print("Encryption error: No shared password agreed for client.")
         except Exception as e:
             print(f'ClientConsumer error: {e}')
 
@@ -74,6 +96,24 @@ class ClientConsumer(AsyncWebsocketConsumer):
 
         client['mac'] = mac
         client['nickname'] = nickname or mac
+
+        client_pem = data.get('public_key')
+        if client_pem:
+            try:
+                server_private, server_public = ecdh_helper.generate_ecdh_keypair()
+                client_public_key = ecdh_helper.deserialize_public_key(client_pem.encode('utf-8'))
+                shared_password = ecdh_helper.compute_shared_password(server_private, client_public_key)
+                client['shared_password'] = shared_password
+                
+                server_pem = ecdh_helper.serialize_public_key(server_public).decode('utf-8')
+                await self.send(text_data=json.dumps({
+                    'type': 'handshake_response',
+                    'server_public_key': server_pem
+                }))
+                print(f"[Handshake] ECDH exchange completed for MAC: {mac}. Shared key derived.")
+            except Exception as exchange_err:
+                print(f"ECDH exchange error for MAC {mac}: {exchange_err}")
+
         device = await self._get_or_create_device(mac, client['ip'], nickname)
 
         # Sync restored stats into the active connection
@@ -151,7 +191,26 @@ class ClientConsumer(AsyncWebsocketConsumer):
         for k, v in event.items():
             if k not in ['type', 'admin_channel']:
                 payload[k] = v
-        await self.send(text_data=json.dumps(payload))
+
+        client = connected_clients.get(self.channel_name, {})
+        shared_password = client.get('shared_password')
+        
+        if shared_password:
+            try:
+                task_data = {k: v for k, v in payload.items() if k != 'admin_channel'}
+                task_json_bytes = json.dumps(task_data).encode('utf-8')
+                encrypted_dna = dnaxorenc.mode2_encrypt(task_json_bytes, shared_password)
+                
+                await self.send(text_data=json.dumps({
+                    'type': 'encrypted_task',
+                    'admin_channel': payload['admin_channel'],
+                    'encrypted_data': encrypted_dna
+                }))
+            except Exception as enc_err:
+                print(f"Task encryption error: {enc_err}")
+                await self.send(text_data=json.dumps(payload))
+        else:
+            await self.send(text_data=json.dumps(payload))
 
     async def client_update_leaderboard(self, event):
         """Push updated leaderboard data to the client browser."""
