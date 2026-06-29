@@ -1,182 +1,79 @@
-## Distributed Crowd Computing System
+# Distributed Crowd Computing System
 
-### 1. Introduction
+## 1. Introduction
+The Distributed Crowd Computing System is a web-based platform that allows multiple client devices to contribute their computational resources to perform distributed tasks. The system follows a client-server architecture where a central server manages tasks and distributes them among connected client devices. Users can participate in computational activities through a web browser and earn credits based on task execution speeds.
 
-The Distributed Crowd Computing System is a web-based platform that allows multiple client devices to contribute their computational resources to perform distributed tasks. The system follows a client-server architecture where a central server manages tasks and distributes them among connected client devices. Users can participate in computational activities through a web browser and earn credits based on successful task completion.
+The network implements **end-to-end task and result encryption**, a **cryptographic blockchain credit ledger**, and an **administrator trusted-device security scanner** to prevent interception and manipulation.
 
 ---
 
-## 2. System Requirements
+## 2. Security & Cryptography Features
 
-Before running the project, ensure that the following requirements are met:
+### A. End-to-End Encryption (E2EE)
+- **ECDH Key Exchange**: An ephemeral P-256 Elliptic Curve Diffie-Hellman (ECDH) key exchange is negotiated during client WebSocket registration. Both sides derive a 32-byte shared secret.
+- **DNA-XOR + AES-CBC-256 Pipeline**: Tasks and result payloads are converted into DNA sequences, XOR scrambled with a blocks-of-SHA-256 generated nucleotide keystream, and encrypted with AES-256-CBC.
+- **Inspect Mode**: Raw ciphertext (DNA nucleotide strings) can be inspected in browser Developer Tools (F12 -> Network -> WS) on both the client (`client/`) and admin (`admin/`) WebSockets.
+- **Secure Context Fallback**: Web Crypto API requires a secure context (HTTPS/localhost). Plaintext fallback is automatically supported if accessed over unsecured HTTP.
 
-* Python 3.10 or above must be installed on the system.
-* A stable local network connection.
-* Google Chrome or any Chromium-based web browser.
-* Required project dependencies installed through Python.
+### B. Persistent Blockchain Credit Ledger
+- Every reward transaction is recorded in a secure, sequential database ledger.
+- Each block contains a timestamp, device MAC, reward value, previous block hash, and self-calculated SHA-256 block hash.
+- Real-time cryptographic ledger validation runs at `/blockchain/` and flags any tampered database records instantly.
 
-### Checking Python Installation
+### C. Trusted Device Scanning (Security Challenge)
+- Challenge-response verification system to counter MAC-spoofing.
+- Server issues a random `challenge_salt` and clients sign it using `sha256(MAC + salt)`.
+- Verified nodes are displayed with a `🛡️ Trusted` badge on the dashboard.
 
-Open Command Prompt (CMD) and run:
+---
 
+## 3. Server Setup & Launchers
+
+The project includes pre-configured automation scripts to set up the virtual environment, install requirements, compile database migrations, and launch the ASGI server.
+
+### Windows (PowerShell / Command Prompt)
+- **Standard (HTTP)**: Run `start_server.bat` to launch on port 8000.
+- **Secure (HTTPS/SSL)**: Run `start_https_server.bat` to automatically generate self-signed SSL certificates (`cert.pem`, `key.pem`) and run the secure ASGI daemon. Access via `https://localhost:8000/admin-dashboard/`.
+
+### macOS and Linux (Bash Terminal)
+First, ensure execution permissions are granted:
 ```bash
-python --version
+chmod +x start_server.sh start_https_server.sh
 ```
-
-The displayed version should be **Python 3.10 or higher**.
+- **Standard (HTTP)**: Run `./start_server.sh`
+- **Secure (HTTPS/SSL)**: Run `./start_https_server.sh`
 
 ---
 
-## 3. Server Setup and Deployment
+## 4. User Contribution & Time-Based Credit System (Speed Rewards)
 
-### Step 1: Open Project Directory
+To encourage high-performance node contributions, the credit system scales rewards dynamically based on execution times.
 
-Navigate to the project repository and open Command Prompt in the project folder.
+### Credit Allocation Formula
 
-### Step 2: Install Dependencies
-
-Run the following command:
-
-```bash
-pip install -r requirements.txt
-```
-
-This command installs all required project dependencies.
-
-### Step 3: Start the Server
-
-Run the server using:
-
-```bash
-python manage.py runserver 0.0.0.0:8000
-```
-
-The server will start and become accessible over the local network.
-
-### Step 4: Find Server IP Address
-
-To allow clients to connect, identify the server's IPv4 address.
-
-Run:
-
-```bash
-ipconfig
-```
-
-Locate the **IPv4 Address** of the system.
-
-Example:
-
-```text
-192.168.1.21
-```
+- **Successful Computations**:
+  $$\text{credit} = \max\left(1, \left\lfloor \frac{\text{task\_weight} \times 10.0}{\text{duration\_ms} + 1.0} \right\rceil\right)$$
+  - **Task Weights**:
+    - Calculator task: `10`
+    - Array statistics task: `max(10, array_length * 2)`
+- **Failed Computations**: Flat `2` credits to reward the attempt without permitting exploit farming.
 
 ---
 
-## 4. Client Connection Process
-
-To connect a client device to the server:
-
-1. Open Google Chrome or any Chromium-based browser.
-2. Enter the server IPv4 address along with the port number.
-
-Example:
-
-```text
-http://192.168.1.21:8000
-```
-
-3. Access the web application.
-4. Read and accept the Terms and Conditions (T&C).
-5. After acceptance, the client becomes a participant in the distributed computing network.
+## 5. Administrative Dashboard
+Accessible at `http://localhost:8000/admin-dashboard/` (or `https://...` if SSL is active):
+- **Live Device Registry**: Displays active connections, nicknaming controls, and trust scanner results.
+- **Distributed Calculator**: Distribute arithmetic tasks to selected client nodes.
+- **Distributed Array Stats**:
+  - Requires active nodes corresponding to selected tasks.
+  - Choose which parameters to execute (Min, Max, Second Max, Second Min, Count).
+  - Use the dice icon button to generate a random 20-integer dataset instantly.
+- **System Logs & Status**: Real-time connection feedback with live color-coded indicators.
 
 ---
 
-## 5. User Contribution and Credit System
-
-After joining the platform, users can contribute their device resources to perform computational tasks.
-
-### Leaderboard System
-
-The application maintains a leaderboard displaying registered users based on their contribution credits.
-
-The ranking is associated with the device's hardware MAC address.
-
-### Credit Allocation
-
-| Task Status               | Credits Awarded |
-| ------------------------- | --------------- |
-| Successful Task Execution | 10 Credits      |
-| Failed Task Attempt       | 2 Credits       |
-
-This credit-based system encourages active participation and rewards successful computation.
-
----
-
-# 6. Administration Dashboard
-
-The system provides an administrative dashboard for monitoring connected users and managing distributed tasks.
-
-### Accessing the Dashboard
-
-Open a browser on the server machine and navigate to:
-
-```text
-http://localhost:8000/admin-dashboard
-```
-
-The dashboard displays:
-
-* Number of connected users
-* Active client devices
-* Running tasks
-* System statistics
-
-The administrator can assign and monitor tasks through this interface.
-
----
-
-# 7. Types of Distributed Tasks
-
-The system currently supports two types of computational tasks.
-
-## A. Distributed Calculator
-
-The administrator can assign basic arithmetic operations to connected client devices.
-
-Supported operations include:
-
-* Addition
-* Subtraction
-* Multiplication
-* Division
-
-The computation is distributed among available client devices, reducing processing load on the server.
-
----
-
-## B. Array Statistics Distributor
-
-This is a multi-device distributed task that requires at least **five unique client devices**.
-
-### Working Procedure
-
-1. The administrator inputs an array of numbers.
-2. The system divides the task among connected devices.
-3. Different devices calculate different statistical parameters.
-
-Examples include:
-
-* Minimum element in the array
-* Maximum element in the array
-* Second maximum element
-* Second minimum element
-* Total number of array elements
-
-The results are collected and combined by the server to generate the final output.
-
----
-
-# 8. Conclusion
-
-The Distributed Crowd Computing System demonstrates the practical implementation of distributed computing using a client-server model. By utilizing the computational resources of multiple connected devices, the system efficiently executes tasks while promoting collaborative participation through a credit-based reward mechanism. The administrative dashboard further enhances system management by enabling task distribution and real-time monitoring of connected clients.
+## 6. Client Dashboard
+Accessible at `http://localhost:8000/` (or `https://...` if SSL is active):
+- **Bento Grid & Mobile Tabs**: Optimized capsule controls for mobile viewports.
+- **Friendly Nicknames**: Set custom persistent names saved locally via `localStorage` wrapper.
+- **Encryption Footer Status**: Real-time lock badge displaying **ENCRYPTED** (Green) or **UNENCRYPTED** (Red) connection status.
