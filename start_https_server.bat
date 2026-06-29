@@ -1,4 +1,5 @@
 @echo off
+setlocal EnableDelayedExpansion
 title Distributed Crowd Computing HTTPS Launcher
 
 cd /d "d:\Distributed Crowd Computing Web Server"
@@ -29,8 +30,20 @@ echo  Daphne is starting over HTTPS (SSL)...
 echo ============================================================
 echo.
 echo  Access the dashboard securely:
-echo    - On this machine: https://localhost:8000/
-echo    - On local network: https://192.168.0.155:8000/
+echo    - On this machine:  https://localhost:8000/admin-dashboard/
+echo.
+
+set FOUND=0
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /C:"IPv4"') do (
+    for /f "tokens=1" %%b in ("%%a") do (
+        echo    - On local network: https://%%b:8000/admin-dashboard/
+        set FOUND=1
+    )
+)
+if "!FOUND!"=="0" (
+    echo    - On local network: https://localhost:8000/admin-dashboard/ ^(could not detect local IP^)
+)
+
 echo.
 echo  Note: Since this is a self-signed certificate, your browser
 echo        will display a warning. You can safely click:

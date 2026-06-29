@@ -77,6 +77,7 @@ class ClientConsumer(AsyncWebsocketConsumer):
                         decrypted_data = json.loads(decrypted_str)
                         
                         decrypted_data['admin_channel'] = data.get('admin_channel')
+                        decrypted_data['encrypted_data'] = encrypted_dna
                         await self._handle_task_result(decrypted_data)
                     except Exception as dec_err:
                         print(f"Decryption error for task result: {dec_err}")
@@ -206,6 +207,13 @@ class ClientConsumer(AsyncWebsocketConsumer):
                     'admin_channel': payload['admin_channel'],
                     'encrypted_data': encrypted_dna
                 }))
+
+                # Notify admin dashboard with the encrypted task details
+                await self.channel_layer.send(payload['admin_channel'], {
+                    'type': 'admin_task_dispatched_event',
+                    'client_mac': client.get('mac', 'Unknown'),
+                    'encrypted_data': encrypted_dna
+                })
             except Exception as enc_err:
                 print(f"Task encryption error: {enc_err}")
                 await self.send(text_data=json.dumps(payload))
@@ -482,6 +490,14 @@ class AdminConsumer(AsyncWebsocketConsumer):
             if k not in ['type', 'client_mac', 'client_ip', 'result', 'error']:
                 payload[k] = v
         await self.send(text_data=json.dumps(payload))
+
+    async def admin_task_dispatched_event(self, event):
+        """Forward encrypted task dispatch information to the admin dashboard for inspection."""
+        await self.send(text_data=json.dumps({
+            'type': 'encrypted_task_dispatched',
+            'client_mac': event.get('client_mac', 'Unknown'),
+            'encrypted_data': event.get('encrypted_data')
+        }))
 
     # ── Database helpers ──────────────────────────────────────
 
