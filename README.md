@@ -52,7 +52,7 @@ To encourage high-performance node contributions, the credit system scales rewar
 ### Credit Allocation Formula
 
 - **Successful Computations**:
-  $$\text{credit} = \max\left(1, \left\lfloor \frac{\text{task\_weight} \times 10.0}{\text{duration\_ms} + 1.0} \right\rceil\right)$$
+  $$\text{credit} = \max\left(1, \left\lfloor \frac{\text{task weight} \times 10.0}{\text{duration (ms)} + 1.0} \right\rceil\right)$$
   - **Task Weights**:
     - Calculator task: `10`
     - Array statistics task: `max(10, array_length * 2)`
